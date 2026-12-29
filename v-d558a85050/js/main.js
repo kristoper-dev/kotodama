@@ -57,6 +57,7 @@ async function boot() {
   sound = createSound(game.player);
   game.onFrame(sound.frame);
   speech = createSpeech({ onTalking: (talking) => sound.setTalking(talking) });
+  speech.load('cafe'); // the first person you meet
   // While talking or reading, walking stops and the other buttons step aside.
   const panels = {
     game, sound, speech,

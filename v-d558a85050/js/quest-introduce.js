@@ -4,31 +4,45 @@
 import { contains, plain, sameWord, spellOut, toRomaji } from './japanese.js';
 import { NAMES, spokenName } from './spoken-names.js';
 
-// `say` is what the voice says: the names of recordings in voice/cafe.json, played one after another.
+// `say` is what the voice says: the names of recordings in voice/cafe.json (or voice/answers.json for the hints), played one after another.
 // They use kanji and no spaces, because the recording tool reads that more clearly.
 const line = (jp, romaji, english, say = []) => ({ jp, romaji, english, say: say.filter(Boolean) });
 const SAY = {
   evening: 'こんばんは！', sorry: 'えっと…すみません、もう一度お願いします。', again: 'ん？もう一度、いいですか？', japanese: '日本語でお願いします！',
   meet: 'はじめまして！', name: 'お名前は？', yoroshiku: 'どうぞよろしく。', likewise: 'こちらこそ、よろしくお願いします！', excuse: 'すみません。',
 };
+// The answers, spoken for the player to copy.
+const ANSWER = { greet: 'はじめまして。', close: 'よろしくお願いします。' };
+const iAm = (kana) => `${kana}です。`;
 const right = (kana) => `${kana}さんですね。`, call = (kana) => `${kana}さん！`;
-export const RECORDINGS = [...Object.values(SAY), ...NAMES.flatMap(([, kana]) => [right(kana), call(kana)])];
+export const RECORDINGS = {
+  cafe: [...Object.values(SAY), ...NAMES.flatMap(([, kana]) => [right(kana), call(kana)])],
+  answers: [...Object.values(ANSWER), ...NAMES.map(([, kana]) => iAm(kana))],
+};
 const withName = (name, build) => { const kana = spokenName(name); return kana && build(kana); };
 
 export const STEPS = {
   greet: {
     goal: 'Greet them. It is your first time meeting.',
-    hint: line('はじめまして。', 'hajimemashite', 'Nice to meet you (first time only)'),
+    hint: line('はじめまして。', 'hajimemashite', 'Nice to meet you (first time only)', [ANSWER.greet]),
   },
   name: {
     goal: 'Tell them your name.',
-    hint: line('＿＿です。', '___ desu', 'I’m ___. Put your own name in the gap.'),
+    hint: line('レオです。', 'Reo desu', 'I’m Leo. Say your own name in place of Leo.', [iAm('レオ')]),
   },
   close: {
     goal: 'Finish politely.',
-    hint: line('よろしく おねがいします。', 'yoroshiku onegai shimasu', 'I look forward to knowing you'),
+    hint: line('よろしく おねがいします。', 'yoroshiku onegai shimasu', 'I look forward to knowing you', [ANSWER.close]),
   },
 };
+
+// The answer to show and say. Uses the player's own name when it is known and there is a recording of it.
+export function hintFor(step, name = '') {
+  const kana = step === 'name' && spokenName(name);
+  if (!kana) return STEPS[step].hint;
+  const romaji = toRomaji(kana);
+  return line(iAm(kana), `${romaji[0].toUpperCase()}${romaji.slice(1)} desu`, `I’m ${name}.`, [iAm(kana)]);
+}
 const ORDER = ['greet', 'name', 'close'];
 
 const OPENING = line('こんばんは！', 'konbanwa!', 'Good evening!', [SAY.evening]);
