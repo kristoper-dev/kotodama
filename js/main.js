@@ -1,13 +1,15 @@
 // Starts the page: checks that 3D works, loads the game, and runs the start card.
 const $ = (id) => document.getElementById(id);
-const card = $('card'), canvas = $('view'), start = $('start'), help = $('help'), viewButton = $('view-button');
+const card = $('card'), canvas = $('view'), start = $('start'), help = $('help'), viewButton = $('view-button'), soundButton = $('sound-button');
+const corner = [help, viewButton, soundButton];
 
 function showMessage(title, text) {
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message').hidden = false;
-  $('talk').hidden = $('talk-offer').hidden = true;
-  card.hidden = help.hidden = viewButton.hidden = $('stick').hidden = true;
+  for (const id of ['talk', 'talk-offer', 'read', 'read-offer']) $(id).hidden = true;
+  for (const button of corner) button.hidden = true;
+  card.hidden = $('stick').hidden = true;
 }
 
 function canDo3D() {
@@ -24,14 +26,17 @@ async function boot() {
     showMessage('3D is not available here', 'This street needs 3D graphics. Try an up-to-date Chrome, Safari, Edge or Firefox, or another device.');
     return;
   }
-  let game, talk, createTalk;
+  let game, talk, reading, sound, createTalk, createReading, createSound;
   try {
     const { startGame } = await import('./game.js');
     ({ createTalk } = await import('./talk.js'));
+    ({ createReading } = await import('./read.js'));
+    ({ createSound } = await import('./sound.js'));
     game = startGame({
       canvas, stick: $('stick'),
       onLost: () => {
         talk?.close();
+        reading?.close();
         showMessage('The 3D view stopped', 'Your device paused the graphics. Reload the page to carry on.');
       },
     });
@@ -43,25 +48,29 @@ async function boot() {
 
   const setCard = (open) => {
     card.hidden = !open;
-    help.hidden = viewButton.hidden = open;
+    for (const button of corner) button.hidden = open;
     game.controls.setEnabled(!open);
     document.body.classList.toggle('walking', !open);
     (open ? start : canvas).focus({ preventScroll: true });
   };
-  // While talking, walking stops and the other buttons step aside.
-  talk = createTalk({
-    game,
-    canOffer: () => card.hidden && $('message').hidden,
-    onChange: (talking) => {
-      help.hidden = viewButton.hidden = talking;
-      game.controls.setEnabled(!talking);
-      document.body.classList.toggle('walking', !talking);
-      if (!talking) canvas.focus({ preventScroll: true });
+  sound = createSound(game.player);
+  game.onFrame(sound.frame);
+  // While talking or reading, walking stops and the other buttons step aside.
+  const panels = {
+    game, sound,
+    canOffer: () => card.hidden && $('message').hidden && !talk?.isOpen && !reading?.isOpen,
+    onChange: (open) => {
+      for (const button of corner) button.hidden = open;
+      game.controls.setEnabled(!open);
+      document.body.classList.toggle('walking', !open);
+      if (!open) canvas.focus({ preventScroll: true });
     },
-  });
+  };
+  talk = createTalk(panels);
+  reading = createReading(panels);
   start.textContent = 'Start walking';
   start.disabled = false;
-  start.addEventListener('click', () => setCard(false));
+  start.addEventListener('click', () => { sound.begin(); setCard(false); });
   help.addEventListener('click', () => setCard(true));
 
   // Switch between following behind the player and seeing through their eyes.
@@ -70,14 +79,23 @@ async function boot() {
     viewButton.setAttribute('aria-label', following ? 'View: following behind. Switch to first person' : 'View: first person. Switch to following behind');
   };
   viewButton.addEventListener('click', () => { switchView(); canvas.focus({ preventScroll: true }); });
+  const showSound = () => {
+    soundButton.textContent = sound.on ? 'Sound on' : 'Sound off';
+    soundButton.setAttribute('aria-pressed', sound.on);
+  };
+  const switchSound = () => { sound.toggle(); showSound(); };
+  showSound();
+  soundButton.addEventListener('click', () => { switchSound(); canvas.focus({ preventScroll: true }); });
   addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyV' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !card.hidden || talk.isOpen) return;
-    if (!e.target.closest?.('input, textarea, select, [contenteditable]')) switchView();
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !card.hidden || talk.isOpen || reading.isOpen) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (e.code === 'KeyV') switchView();
+    if (e.code === 'KeyM') switchSound();
   });
   start.focus({ preventScroll: true });
 
   if (debug.has('debug')) {
-    window.kotodama = game; // for testing in the browser's console
+    window.kotodama = Object.assign(game, { sound }); // for testing in the browser's console
     const { showDebug } = await import('./debug.js');
     showDebug(game);
   }

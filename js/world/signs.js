@@ -30,34 +30,38 @@ function makeSign(scene, { w, h, x, y, z, ry = 0, rx = 0, seeThrough = false }, 
   mesh.position.set(x, y, z);
   mesh.rotation.set(rx, ry, 0, 'YXZ');
   scene.add(mesh);
+  return { mesh, w, h };
 }
 
 const fill = (ctx, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(0, 0, w, h); };
 
+// Returns the signs, named as in signs-to-read.js, so the player can practise reading them.
 export function addSigns(scene) {
+  const signs = [];
+  const add = (id, place, draw) => signs.push({ id, ...makeSign(scene, place, draw) });
   const EAST = Math.PI / 2, WEST = -Math.PI / 2;
 
   // Café: 喫茶 (kissa) = café. よりみち灯 (yorimichi-tou) = invented name, "stop-by light".
-  makeSign(scene, { w: 5.2, h: 0.72, x: -4.8, y: 3.12, z: 12, ry: EAST }, (ctx, w, h, write) => {
+  add('cafe-front', { w: 5.2, h: 0.72, x: -4.8, y: 3.12, z: 12, ry: EAST }, (ctx, w, h, write) => {
     fill(ctx, w, h, '#4a2a22');
     write('喫茶  よりみち灯', 0.5, 0.53, 0.62, '#ffdf9e');
   });
   for (const [z, ry] of [[7.62, 0], [7.38, Math.PI]]) {
-    makeSign(scene, { w: 0.62, h: 1.5, x: -4.55, y: 4.05, z, ry }, (ctx, w, h, write) => {
+    add('cafe-hanging', { w: 0.62, h: 1.5, x: -4.55, y: 4.05, z, ry }, (ctx, w, h, write) => {
       fill(ctx, w, h, '#ffd98f');
       ctx.strokeStyle = '#7a3b26'; ctx.lineWidth = w * 0.07; ctx.strokeRect(0, 0, w, h);
       write('喫茶', 0.5, 0.5, 0.3, '#6b2f1f', true);
     });
   }
   // コーヒー (kōhī) = coffee, ケーキ (kēki) = cake
-  makeSign(scene, { w: 0.5, h: 0.72, x: -3.935, y: 0.62, z: 13.3, ry: EAST, rx: -0.12 }, (ctx, w, h, write) => {
+  add('cafe-menu', { w: 0.5, h: 0.72, x: -3.935, y: 0.62, z: 13.3, ry: EAST, rx: -0.12 }, (ctx, w, h, write) => {
     fill(ctx, w, h, '#2c3a36');
     write('コーヒー', 0.5, 0.3, 0.15, '#fff1d0');
     write('ケーキ', 0.5, 0.62, 0.15, '#ffc9a8');
   });
 
   // Store: ツキノワマート (Tsukinowa Māto) = invented name, "Moon Ring Mart".
-  makeSign(scene, { w: 12.6, h: 0.86, x: 4.62, y: 3.34, z: 0.5, ry: WEST }, (ctx, w, h, write) => {
+  add('store-front', { w: 12.6, h: 0.86, x: 4.62, y: 3.34, z: 0.5, ry: WEST }, (ctx, w, h, write) => {
     fill(ctx, w, h, '#f7fbff');
     ctx.fillStyle = '#23877f'; ctx.fillRect(0, h * 0.8, w, h * 0.2);
     ctx.fillStyle = '#f3b93f'; ctx.fillRect(0, h * 0.72, w, h * 0.08);
@@ -67,7 +71,7 @@ export function addSigns(scene) {
   });
 
   // Shrine: ことのは神社 (Kotonoha Jinja) = invented name, "Shrine of Words".
-  makeSign(scene, { w: 0.72, h: 1.3, x: 0, y: 4.32, z: -23.34 }, (ctx, w, h, write) => {
+  add('shrine-gate', { w: 0.72, h: 1.3, x: 0, y: 4.32, z: -23.34 }, (ctx, w, h, write) => {
     fill(ctx, w, h, '#2a2530');
     ctx.strokeStyle = '#d9a441'; ctx.lineWidth = w * 0.09; ctx.strokeRect(0, 0, w, h);
     write('ことのは', 0.66, 0.5, 0.17, '#f6d68a', true);
@@ -75,6 +79,7 @@ export function addSigns(scene) {
   });
 
   // Road marking: 止まれ (tomare) = stop. Reads correctly when walking towards the crossing.
-  makeSign(scene, { w: 2.2, h: 3.4, x: -1.45, y: 0.012, z: 23.0, rx: -Math.PI / 2, ry: Math.PI, seeThrough: true },
+  add('road-stop', { w: 2.2, h: 3.4, x: -1.45, y: 0.012, z: 23.0, rx: -Math.PI / 2, ry: Math.PI, seeThrough: true },
     (ctx, w, h, write) => write('止まれ', 0.5, 0.5, 0.27, 'rgba(226,222,236,0.62)', true));
+  return signs;
 }

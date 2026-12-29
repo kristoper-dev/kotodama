@@ -2,6 +2,7 @@
 // What is understood and answered is decided in quest-introduce.js.
 import { createIntroduction, STEPS } from './quest-introduce.js';
 import { createVoice, NOT_HEARD } from './voice.js';
+import { keepAboveKeyboard, tiltAbove, shortWay, isTouch } from './panel.js';
 
 const PERSON = 'cafe-person';
 const NEAR = 2.3; // metres
@@ -13,9 +14,8 @@ const NO_VOICE_NOTE = 'This browser has no voice input, so type your answer.';
 
 const $ = (id) => document.getElementById(id);
 const show = (el, text) => { el.textContent = text; el.hidden = !text; };
-const shortWay = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
-export function createTalk({ game, canOffer, onChange }) {
+export function createTalk({ game, sound, canOffer, onChange }) {
   const { player, view, motion, renderer, camera } = game;
   const person = game.people.find((p) => p.name === PERSON);
   const restingYaw = person.rotation.y;
@@ -24,6 +24,7 @@ export function createTalk({ game, canOffer, onChange }) {
 
   const voice = createVoice({
     onState(listening) {
+      sound.setListening(listening);
       mic.setAttribute('aria-pressed', listening);
       mic.textContent = listening ? 'Listening… press when done' : 'Speak';
     },
@@ -31,7 +32,7 @@ export function createTalk({ game, canOffer, onChange }) {
     onHeard: (guesses) => answer(guesses),
     onProblem(message, reason) {
       show($('talk-heard'), '');
-      const tip = message === NOT_HEARD ? '' : matchMedia('(pointer: coarse)').matches ? KEYBOARD_TIP : reason && 'Try again, or type.';
+      const tip = message === NOT_HEARD ? '' : isTouch() ? KEYBOARD_TIP : reason && 'Try again, or type.';
       show($('talk-note'), [message, tip, reason && `(Browser says: ${reason})`].filter(Boolean).join(' '));
     },
   });
@@ -96,7 +97,7 @@ export function createTalk({ game, canOffer, onChange }) {
 
   // On a touch screen, focusing would throw the keyboard up over the person.
   function focusInput() {
-    if (matchMedia('(pointer: coarse)').matches) panel.focus({ preventScroll: true });
+    if (isTouch()) panel.focus({ preventScroll: true });
     else input.focus({ preventScroll: true });
   }
 
@@ -124,25 +125,7 @@ export function createTalk({ game, canOffer, onChange }) {
     onChange(false);
   }
 
-  // Phone keyboards cover the page instead of shrinking it, so lift the panel above them.
-  function fitKeyboard() {
-    const seen = window.visualViewport;
-    if (!seen || !quest) return;
-    const covered = Math.max(0, innerHeight - seen.height - seen.offsetTop);
-    panel.style.setProperty('--keyboard', `${Math.round(covered)}px`);
-    panel.classList.toggle('short', seen.height < 480);
-  }
-  window.visualViewport?.addEventListener('resize', fitKeyboard);
-  window.visualViewport?.addEventListener('scroll', fitKeyboard);
-
-  // Where to look so the person's face sits in the middle of the space above the panel.
-  function lookAtFace(distance) {
-    const space = panel.getBoundingClientRect().top / innerHeight; // 0 is none, 1 is the whole screen
-    const upFromMiddle = Math.max(0, Math.min(0.8, 1 - space));
-    const lift = Math.atan(upFromMiddle * Math.tan((camera.fov * Math.PI) / 360));
-    const face = Math.atan2(person.position.y + FACE_HEIGHT - camera.position.y, distance);
-    return face - lift;
-  }
+  const fitKeyboard = keepAboveKeyboard(panel);
   new ResizeObserver(() => { if (quest) turning = true; }).observe(panel); // hints and the keyboard change its size
 
   panel.tabIndex = -1;
@@ -194,7 +177,7 @@ export function createTalk({ game, canOffer, onChange }) {
     person.rotation.y += personTurn * ease;
     let left = Math.abs(personTurn);
     if (quest) {
-      const turn = shortWay(toPerson - player.yaw), tilt = lookAtFace(Math.hypot(dx, dz)) - player.pitch;
+      const turn = shortWay(toPerson - player.yaw), tilt = tiltAbove(panel, camera, person.position.y + FACE_HEIGHT, Math.hypot(dx, dz)) - player.pitch;
       player.yaw += turn * ease;
       player.pitch += tilt * ease;
       player.heading = player.yaw;

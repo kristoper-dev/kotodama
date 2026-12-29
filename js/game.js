@@ -71,5 +71,5 @@ export function startGame({ canvas, stick, onLost }) {
   });
 
   // What later items need: the player's place, the people, and a way to pause walking.
-  return { player, view, people: town.people, controls, renderer, scene, camera, motion, onFrame: (run) => everyFrame.push(run) };
+  return { canvas, player, view, people: town.people, signs: town.signs, controls, renderer, scene, camera, motion, onFrame: (run) => everyFrame.push(run) };
 }

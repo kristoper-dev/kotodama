@@ -41,29 +41,39 @@ button:disabled { opacity: 0.6; cursor: default; }
 /* Talking to someone */
 #talk-offer { position: fixed; left: 50%; bottom: calc(180px + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 48px; padding: 0 24px; border-radius: 24px; }
 kbd { font: inherit; opacity: 0.65; margin-left: 6px; }
-#talk { width: min(560px, calc(100% - 24px)); padding: 14px 18px 16px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--keyboard, 0px)); max-height: calc(100% - var(--keyboard, 0px) - 24px); }
-#talk p { margin: 0; }
-#talk header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.sheet { width: min(560px, calc(100% - 24px)); padding: 14px 18px 16px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--keyboard, 0px)); max-height: calc(100% - var(--keyboard, 0px) - 24px); }
+.sheet p { margin: 0; }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 #talk-steps { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; color: var(--soft); }
 #talk-steps [aria-current] { color: var(--lamp); font-weight: 700; }
-#talk .jp { color: var(--ink); font-size: 1.3rem; line-height: 1.4; }
-#talk .romaji, #talk .english { color: var(--soft); font-size: 0.9375rem; }
+.sheet .jp { color: var(--ink); font-size: 1.3rem; line-height: 1.4; }
+.sheet .romaji, .sheet .english { color: var(--soft); font-size: 0.9375rem; }
 #talk-hint .jp { font-size: 1.1rem; }
 #talk-hint { margin-top: 6px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 244, 226, 0.1); }
-#talk #talk-heard { margin-top: 8px; color: var(--ink); overflow-wrap: anywhere; }
-#talk #talk-note { margin-top: 4px; color: var(--ink); font-size: 0.9375rem; }
-#talk #talk-goal { margin-top: 10px; color: var(--lamp); font-weight: 700; }
-#talk-form { display: flex; gap: 8px; margin-top: 10px; }
-#talk-input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; font: inherit; color: var(--dark); background: var(--ink); border: 0; border-radius: 12px; }
-#talk-input::placeholder { color: #756379; }
-#talk-input:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
-#talk-send { min-height: 46px; padding: 0 16px; }
-#talk-tools { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
-#talk-tools button, #talk-leave { min-height: 44px; padding: 0 16px; }
-#talk button.quiet { color: var(--ink); background: rgba(255, 244, 226, 0.14); }
-#talk-mic[aria-pressed="true"] { color: #fff; background: #b5342c; }
-#talk #talk-mic-note { margin-top: 8px; font-size: 0.8125rem; color: var(--soft); }
+.sheet #talk-heard, .sheet #read-heard { margin-top: 8px; color: var(--ink); overflow-wrap: anywhere; }
+.sheet #talk-note, .sheet #read-note { margin-top: 4px; color: var(--ink); font-size: 0.9375rem; }
+.sheet #talk-goal, .sheet #read-goal { margin-top: 10px; color: var(--lamp); font-weight: 700; }
+#talk-form, #read-form { display: flex; gap: 8px; margin-top: 10px; }
+#talk-input, #read-input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; font: inherit; color: var(--dark); background: var(--ink); border: 0; border-radius: 12px; }
+#talk-input::placeholder, #read-input::placeholder { color: #756379; }
+#talk-input:focus-visible, #read-input:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+#talk-send, #read-send { min-height: 46px; padding: 0 16px; }
+#talk-tools, #read-tools { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+#talk-tools button, #read-tools button, #talk-leave, #read-leave { min-height: 44px; padding: 0 16px; }
+.sheet button.quiet { color: var(--ink); background: rgba(255, 244, 226, 0.14); }
+#talk-mic[aria-pressed="true"], #read-mic[aria-pressed="true"] { color: #fff; background: #b5342c; }
+.sheet #talk-mic-note, .sheet #read-mic-note { margin-top: 8px; font-size: 0.8125rem; color: var(--soft); }
 /* When a phone keyboard takes half the screen, keep only what is needed to answer. */
-#talk.short #talk-steps, #talk.short #talk-mic-note { display: none; }
-#talk.short header { position: absolute; top: 10px; right: 14px; margin: 0; }
-#talk.short #talk-line { padding-right: 84px; }
+.sheet.short #talk-steps, .sheet.short #talk-mic-note, .sheet.short #read-mic-note, .sheet.short #read-count { display: none; }
+.sheet.short header { position: absolute; top: 10px; right: 14px; margin: 0; }
+.sheet.short #talk-line, .sheet.short #read-word { padding-right: 84px; }
+
+/* Reading a sign */
+#sound-button { position: fixed; top: max(14px, env(safe-area-inset-top)); right: calc(max(14px, env(safe-area-inset-right)) + 134px); height: 44px; padding: 0 16px; border-radius: 22px; color: var(--ink); background: var(--panel); }
+#read-offer { position: fixed; left: 50%; bottom: calc(240px + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 48px; max-width: calc(100% - 32px); padding: 0 24px; border-radius: 24px; }
+#read-word { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile { display: grid; justify-items: center; min-width: 44px; padding: 4px 6px; border-radius: 10px; background: rgba(255, 244, 226, 0.1); }
+.sheet .tile .jp { font-size: 1.9rem; line-height: 1.25; }
+.tile .say { color: var(--soft); font-size: 0.9375rem; }
+.tile.known .say { color: var(--lamp); font-weight: 700; }
+.sheet #read-about { margin-top: 4px; }

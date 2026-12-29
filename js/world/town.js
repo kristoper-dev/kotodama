@@ -20,7 +20,7 @@ export function createTown(scene) {
   addProps(kit);
   addDistance(kit);
   scene.add(kit.build('town'), makeSky(), makeWires());
-  addSigns(scene);
+  const signs = addSigns(scene);
   addLights(scene);
 
   const people = makePeople();
@@ -28,5 +28,5 @@ export function createTown(scene) {
   const moving = makeMovingThings();
   scene.add(moving.group);
 
-  return { people, update: moving.update };
+  return { people, signs, update: moving.update };
 }
