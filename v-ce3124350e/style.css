@@ -59,7 +59,7 @@ kbd { font: inherit; opacity: 0.65; margin-left: 6px; }
 #talk-input:focus-visible, #read-input:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
 #talk-send, #read-send { min-height: 46px; padding: 0 16px; }
 #talk-tools, #read-tools { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
-#talk-tools button, #read-tools button, #talk-leave, #read-leave { min-height: 44px; padding: 0 16px; }
+#talk-tools button, #read-tools button, #talk-leave, #read-leave, #talk-listen, #talk-hear-answer { min-height: 44px; padding: 0 16px; }
 .sheet button.quiet { color: var(--ink); background: rgba(255, 244, 226, 0.14); }
 #talk-mic[aria-pressed="true"], #read-mic[aria-pressed="true"] { color: #fff; background: #b5342c; }
 .sheet #talk-mic-note, .sheet #read-mic-note { margin-top: 8px; font-size: 0.8125rem; color: var(--soft); }
@@ -77,3 +77,6 @@ kbd { font: inherit; opacity: 0.65; margin-left: 6px; }
 .tile .say { color: var(--soft); font-size: 0.9375rem; }
 .tile.known .say { color: var(--lamp); font-weight: 700; }
 .sheet #read-about { margin-top: 4px; }
+#talk-listen { margin-top: 8px; }
+#talk-hear-answer { display: block; margin-top: 6px; }
+#talk.short:has(#talk-hint:not([hidden])) #talk-listen { display: none; } /* room for the hint above a phone keyboard */

@@ -26,12 +26,13 @@ async function boot() {
     showMessage('3D is not available here', 'This street needs 3D graphics. Try an up-to-date Chrome, Safari, Edge or Firefox, or another device.');
     return;
   }
-  let game, talk, reading, sound, createTalk, createReading, createSound;
+  let game, talk, reading, sound, speech, createTalk, createReading, createSound, createSpeech;
   try {
     const { startGame } = await import('./game.js');
     ({ createTalk } = await import('./talk.js'));
     ({ createReading } = await import('./read.js'));
     ({ createSound } = await import('./sound.js'));
+    ({ createSpeech } = await import('./speech.js'));
     game = startGame({
       canvas, stick: $('stick'),
       onLost: () => {
@@ -55,9 +56,10 @@ async function boot() {
   };
   sound = createSound(game.player);
   game.onFrame(sound.frame);
+  speech = createSpeech({ onTalking: (talking) => sound.setTalking(talking) });
   // While talking or reading, walking stops and the other buttons step aside.
   const panels = {
-    game, sound,
+    game, sound, speech,
     canOffer: () => card.hidden && $('message').hidden && !talk?.isOpen && !reading?.isOpen,
     onChange: (open) => {
       for (const button of corner) button.hidden = open;
@@ -70,7 +72,7 @@ async function boot() {
   reading = createReading(panels);
   start.textContent = 'Start walking';
   start.disabled = false;
-  start.addEventListener('click', () => { sound.begin(); setCard(false); });
+  start.addEventListener('click', () => { sound.begin(); speech.begin(); setCard(false); });
   help.addEventListener('click', () => setCard(true));
 
   // Switch between following behind the player and seeing through their eyes.
@@ -95,7 +97,7 @@ async function boot() {
   start.focus({ preventScroll: true });
 
   if (debug.has('debug')) {
-    window.kotodama = Object.assign(game, { sound }); // for testing in the browser's console
+    window.kotodama = Object.assign(game, { sound, speech }); // for testing in the browser's console
     const { showDebug } = await import('./debug.js');
     showDebug(game);
   }

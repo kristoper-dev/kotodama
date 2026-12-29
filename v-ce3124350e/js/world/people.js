@@ -1,5 +1,6 @@
 // Placeholder figures for the three characters. Item G4 replaces how they look.
 // Each is its own object, named by its id, so later items can find and move them.
+import * as THREE from '../three.js';
 import { CHARACTERS } from '../layout.js';
 import { Kit } from './kit.js';
 
@@ -12,8 +13,19 @@ export function makePeople() {
     const person = kit.build(c.id);
     person.position.set(c.x, c.place === 'shrine' ? 0 : 0.08, c.z);
     person.rotation.y = c.yaw;
+    person.add(makeMouth());
     return person;
   });
+}
+
+// An open mouth, hidden until they speak. js/talk.js opens and closes it with the voice.
+function makeMouth() {
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.03, 10), new THREE.MeshBasicMaterial({ color: 0x5b2028 }));
+  mouth.name = 'mouth';
+  mouth.position.set(0, 1.42, -0.192);
+  mouth.rotation.y = Math.PI;
+  mouth.visible = false;
+  return mouth;
 }
 
 // Built facing north (-z), like the player when yaw is 0. `s` is the side: -1 left, 1 right.

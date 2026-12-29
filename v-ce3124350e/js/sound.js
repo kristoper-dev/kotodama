@@ -28,7 +28,7 @@ export function makeNoise(ctx) {
 }
 
 export function createSound(player) {
-  let on = true, listening = false, ctx = null, steps, room, noise, nextTune = 0;
+  let on = true, listening = false, ctx = null, music, steps, room, noise, nextTune = 0;
   let stepsTaken = 0;
   try { on = localStorage.getItem(SAVED) !== 'off'; } catch { /* storage is blocked, so start with sound */ }
 
@@ -44,7 +44,7 @@ export function createSound(player) {
       const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       if (!Context) return;
       try { ctx = new Context(); } catch (error) { console.warn(error); return; }
-      const music = ctx.createGain();
+      music = ctx.createGain();
       music.gain.value = MUSIC_LEVEL;
       music.connect(ctx.destination);
       room = makeRoom(ctx, music);
@@ -72,6 +72,8 @@ export function createSound(player) {
       return on;
     },
     setListening(value) { listening = value; apply(); },
+    // The music steps back while someone talks.
+    setTalking(value) { if (ctx) music.gain.setTargetAtTime(MUSIC_LEVEL * (value ? 0.25 : 1), ctx.currentTime, 0.12); },
     frame() {
       // A foot lands each time the legs reach their widest, as drawn in world/hero.js.
       const count = Math.floor(player.stride / Math.PI - 0.5);

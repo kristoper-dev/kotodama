@@ -1,6 +1,6 @@
 // Talking to someone: the offer when you are close, the panel, and turning to face each other.
 // What is understood and answered is decided in quest-introduce.js.
-import { createIntroduction, STEPS } from './quest-introduce.js';
+import { createIntroduction, findName, hintFor, STEPS } from './quest-introduce.js';
 import { createVoice, NOT_HEARD } from './voice.js';
 import { keepAboveKeyboard, tiltAbove, shortWay, isTouch } from './panel.js';
 
@@ -15,15 +15,19 @@ const NO_VOICE_NOTE = 'This browser has no voice input, so type your answer.';
 const $ = (id) => document.getElementById(id);
 const show = (el, text) => { el.textContent = text; el.hidden = !text; };
 
-export function createTalk({ game, sound, canOffer, onChange }) {
+export function createTalk({ game, sound, speech, canOffer, onChange }) {
   const { player, view, motion, renderer, camera } = game;
   const person = game.people.find((p) => p.name === PERSON);
-  const restingYaw = person.rotation.y;
+  const restingYaw = person.rotation.y, mouth = person.getObjectByName('mouth');
+  let current = null; // the line on screen
+  let answering = false; // the voice is saying the player's answer, not the person's line
+  let lastName = ''; // from earlier in this visit, so the hint can use it
   const panel = $('talk'), offer = $('talk-offer'), input = $('talk-input'), mic = $('talk-mic'), hint = $('talk-hint'), hintButton = $('talk-hint-button');
   let quest = null, before = null, turning = false;
 
   const voice = createVoice({
     onState(listening) {
+      if (listening) speech.stop();
       sound.setListening(listening);
       mic.setAttribute('aria-pressed', listening);
       mic.textContent = listening ? 'Listening… press when done' : 'Speak';
@@ -39,10 +43,27 @@ export function createTalk({ game, sound, canOffer, onChange }) {
   mic.hidden = !voice.supported;
   $('talk-mic-note').textContent = voice.supported ? VOICE_NOTE : NO_VOICE_NOTE;
 
-  function showLine({ jp, romaji, english }) {
+  function showLine(line) {
+    const { jp, romaji, english } = current = line;
     $('talk-jp').textContent = jp;
     $('talk-romaji').textContent = romaji;
     $('talk-english').textContent = english;
+    if (sound.on) sayTheirs();
+  }
+
+  function sayTheirs() { answering = false; speech.speak(current.say); }
+
+  // The answer for this step, with the player's name if they have typed or said it.
+  function fillHint() {
+    const answer = hintFor(quest.step, findName(input.value, true)?.name ?? lastName);
+    for (const part of ['jp', 'romaji', 'english']) hint.querySelector(`.${part}`).textContent = answer[part];
+    return answer;
+  }
+
+  function sayAnswer() {
+    voice.cancel();
+    answering = true;
+    speech.speak(fillHint().say);
   }
 
   function showHint(open) {
@@ -61,7 +82,7 @@ export function createTalk({ game, sound, canOffer, onChange }) {
       return item;
     }));
     $('talk-goal').textContent = done ? 'You introduced yourself in Japanese!' : `Goal: ${STEPS[quest.step].goal}`;
-    if (!done) for (const [part, text] of [['jp', 'jp'], ['romaji', 'romaji'], ['english', 'english']]) hint.querySelector(`.${part}`).textContent = STEPS[quest.step].hint[text];
+    if (!done) fillHint();
     $('talk-form').hidden = hintButton.hidden = $('talk-mic-note').hidden = done;
     mic.hidden = done || !voice.supported;
     $('talk-again').hidden = !done;
@@ -74,6 +95,7 @@ export function createTalk({ game, sound, canOffer, onChange }) {
     if (!result.heard) return;
     show($('talk-heard'), `You said: ${result.heard}`);
     show($('talk-note'), result.note);
+    if (quest.name) lastName = quest.name;
     showLine(result.reply);
     input.value = '';
     if (quest.step !== wasOn) showHint(false);
@@ -116,6 +138,7 @@ export function createTalk({ game, sound, canOffer, onChange }) {
   function close() {
     if (!quest) return;
     voice.cancel();
+    speech.stop();
     quest = null;
     panel.hidden = true;
     view.setFollowing(before.following);
@@ -148,7 +171,12 @@ export function createTalk({ game, sound, canOffer, onChange }) {
     show($('talk-note'), '');
     voice.start();
   });
-  hintButton.addEventListener('click', () => showHint(hint.hidden));
+  $('talk-listen').addEventListener('click', () => { voice.cancel(); sayTheirs(); }); // works with the sound off too
+  hintButton.addEventListener('click', () => {
+    showHint(hint.hidden);
+    if (hint.hidden) { if (answering) speech.stop(); } else if (sound.on) sayAnswer();
+  });
+  $('talk-hear-answer').addEventListener('click', sayAnswer); // works with the sound off too
   $('talk-rename').addEventListener('click', () => {
     voice.cancel();
     showLine(quest.forgetName());
@@ -163,11 +191,14 @@ export function createTalk({ game, sound, canOffer, onChange }) {
     if (e.key === 'Escape' && quest) close();
     else if (e.code === 'KeyT' && !quest && !offer.hidden) { e.preventDefault(); open(); }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) voice.cancel(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { voice.cancel(); speech.stop(); } });
 
   game.onFrame((dt) => {
     const dx = person.position.x - player.position.x, dz = person.position.z - player.position.z;
     if (!quest) offer.hidden = !canOffer() || Math.hypot(dx, dz) > NEAR;
+    const loud = quest && !answering && !motion.reduced ? speech.level() : 0;
+    mouth.visible = loud > 0.02;
+    if (mouth.visible) mouth.scale.set(1 - loud * 0.2, 0.25 + loud, 1);
     if (!turning) return;
 
     // Turn to face each other. When the talk ends, only the person turns back.
