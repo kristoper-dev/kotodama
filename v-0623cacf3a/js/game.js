@@ -48,14 +48,20 @@ export function startGame({ canvas, stick, onLost }) {
 
   let last = performance.now();
   let time = 0;
-  const everyFrame = [];
+  const everyFrame = new Set();
+  // If an extra such as reading or sound breaks, drop it and keep the street moving.
+  function runExtras(dt) {
+    for (const run of everyFrame) {
+      try { run(dt); } catch (error) { console.error(error); everyFrame.delete(run); }
+    }
+  }
   renderer.setAnimationLoop((now) => {
     const elapsed = Math.max(0, now - last) / 1000;
     last = now;
     const dt = Math.min(elapsed, 0.1); // after a pause, carry on gently
     time += dt;
     player.update(dt);
-    for (const run of everyFrame) run(dt);
+    runExtras(dt);
     hero.update(player, dt);
     view.update(dt);
     town.update(time, motion.reduced);
@@ -71,5 +77,5 @@ export function startGame({ canvas, stick, onLost }) {
   });
 
   // What later items need: the player's place, the people, and a way to pause walking.
-  return { canvas, player, view, people: town.people, signs: town.signs, controls, renderer, scene, camera, motion, onFrame: (run) => everyFrame.push(run) };
+  return { canvas, player, view, people: town.people, signs: town.signs, controls, renderer, scene, camera, motion, onFrame: (run) => everyFrame.add(run) };
 }

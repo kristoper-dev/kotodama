@@ -46,7 +46,7 @@ function hold(ctx, out, when, midi, length) {
 export function makeRoom(ctx, out) {
   const soft = ctx.createBiquadFilter(), echo = ctx.createDelay(2), again = ctx.createGain(), wet = ctx.createGain();
   soft.type = 'lowpass';
-  soft.frequency.value = 1900;
+  soft.frequency.value = 2600; // phone speakers need some brightness
   echo.delayTime.value = BEAT * 0.75;
   again.gain.value = 0.32;
   wet.gain.value = 0.3;

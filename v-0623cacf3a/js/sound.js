@@ -3,7 +3,7 @@
 import { makeRoom, playTune, TUNE_LENGTH } from './music.js';
 import { SHRINE } from './layout.js';
 
-const MUSIC_LEVEL = 0.34, STEP_LEVEL = 0.45;
+const MUSIC_LEVEL = 0.6, STEP_LEVEL = 0.45;
 const SAVED = 'kotodama-sound';
 
 export function footstep(ctx, out, noise, when, gravel, effort) {
