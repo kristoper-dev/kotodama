@@ -56,9 +56,10 @@ export const PROPS = [
 ];
 
 // Where the three characters will stand. They are placeholders until item G4.
+// Their voices are in voices.js: the people with long hair are women.
 // `yaw` is the way they face: 0 is north, a quarter turn (Math.PI / 2) is west.
 export const CHARACTERS = [
-  { id: 'cafe-person', place: 'cafe', x: -4.05, z: 10.4, yaw: -Math.PI * 0.62, r: 0.32, coat: 0x8c4a3c, hair: 0x2b2030, apron: 0xe9dcc0 },
+  { id: 'cafe-person', place: 'cafe', x: -4.05, z: 10.4, yaw: -Math.PI * 0.62, r: 0.32, coat: 0x8c4a3c, hair: 0x2b2030, longHair: true, apron: 0xe9dcc0 },
   { id: 'store-person', place: 'store', x: 4.1, z: -1.9, yaw: Math.PI * 0.62, r: 0.32, coat: 0x2f8f88, hair: 0x4a3024, apron: 0xf3c65a },
-  { id: 'shrine-person', place: 'shrine', x: 2.7, z: -30.4, yaw: Math.PI * 0.9, r: 0.32, coat: 0xf0ebe2, hair: 0x8d8a96, apron: 0xb8402f },
+  { id: 'shrine-person', place: 'shrine', x: 2.7, z: -30.4, yaw: Math.PI * 0.9, r: 0.32, coat: 0xf0ebe2, hair: 0x8d8a96, longHair: true, apron: 0xb8402f },
 ];

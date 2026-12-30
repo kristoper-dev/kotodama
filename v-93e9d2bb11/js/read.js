@@ -2,6 +2,7 @@
 // What the signs say and which answers count is in signs-to-read.js.
 import * as THREE from './three.js';
 import { SIGNS, written, readsRight } from './signs-to-read.js';
+import { signId, wordId } from './abilities.js';
 import { createVoice } from './voice.js';
 import { keepAboveKeyboard, tiltAbove, shortWay, isTouch } from './panel.js';
 
@@ -12,12 +13,11 @@ const TAP_SLOP = 8; // pixels a finger may slip and still count as a tap
 const $ = (id) => document.getElementById(id);
 const show = (el, text) => { el.textContent = text; el.hidden = !text; };
 
-export function createReading({ game, sound, canOffer, onChange }) {
+export function createReading({ game, sound, progress, canOffer, onChange }) {
   const { player, view, motion, camera, signs, canvas } = game;
   const panel = $('read'), offer = $('read-offer'), input = $('read-input'), mic = $('read-mic'), hintButton = $('read-hint'), next = $('read-next');
-  const finished = new Set();
   let target = null; // the sign being offered
-  let reading = null; // { sign, words, index, shown, misses, solved }
+  let reading = null; // { sign, words, index, shown, misses, solved }, and for the whole sign: { helped, wrong }
   let before = null, turning = false, mouse = null, press = null;
 
   const voice = createVoice({
@@ -96,7 +96,7 @@ export function createReading({ game, sound, canOffer, onChange }) {
     offer.hidden = !sign;
     if (!sign) return;
     $('read-offer-word').textContent = SIGNS[sign.id].map(written).join(' ');
-    $('read-offer-verb').textContent = finished.has(sign.id) ? 'Read again' : 'Read';
+    $('read-offer-verb').textContent = progress.get(signId(sign.id)) ? 'Read again' : 'Read';
   }
 
   // --- The panel ---
@@ -134,10 +134,14 @@ export function createReading({ game, sound, canOffer, onChange }) {
     (isTouch() ? panel : input).focus({ preventScroll: true });
   }
 
-  function solve(message) {
+  function solve(message, answerShown = false) {
     voice.cancel();
     reading.solved = true;
-    if (reading.index + 1 === reading.words.length) finished.add(reading.sign.id);
+    const helped = answerShown || reading.shown > 0;
+    reading.helped ||= helped;
+    reading.wrong += reading.misses;
+    progress.record(wordId(word()), { helped, wrong: reading.misses });
+    if (reading.index + 1 === reading.words.length) progress.record(signId(reading.sign.id), { helped: reading.helped, wrong: reading.wrong });
     show($('read-note'), message);
     draw();
     input.blur();
@@ -166,7 +170,7 @@ export function createReading({ game, sound, canOffer, onChange }) {
     before = { following: view.following, pitch: player.pitch };
     view.setFollowing(false);
     setTarget(null);
-    reading = { sign, words: SIGNS[sign.id] };
+    reading = { sign, words: SIGNS[sign.id], helped: false, wrong: 0 };
     panel.hidden = false;
     turning = true;
     onChange(true);
@@ -192,7 +196,7 @@ export function createReading({ game, sound, canOffer, onChange }) {
 
   offer.addEventListener('click', () => open(target));
   $('read-leave').addEventListener('click', close);
-  $('read-answer').addEventListener('click', () => solve('Try saying it aloud.'));
+  $('read-answer').addEventListener('click', () => solve('Try saying it aloud.', true));
   hintButton.addEventListener('click', hint);
   next.addEventListener('click', () => {
     if (reading.index + 1 < reading.words.length) startWord(reading.index + 1);

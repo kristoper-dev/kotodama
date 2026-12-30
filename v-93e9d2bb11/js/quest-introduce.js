@@ -4,7 +4,7 @@
 import { contains, plain, sameWord, spellOut, toRomaji } from './japanese.js';
 import { NAMES, spokenName } from './spoken-names.js';
 
-// `say` is what the voice says: the names of recordings in voice/cafe.json, played one after another.
+// `say` is what the voice says: the names of recordings in voice/cafe.json (or voice/answers.json for the hints), played one after another.
 // They use kanji and no spaces, because the recording tool reads that more clearly.
 const line = (jp, romaji, english, say = []) => ({ jp, romaji, english, say: say.filter(Boolean) });
 const SAY = {
@@ -15,7 +15,10 @@ const SAY = {
 const ANSWER = { greet: 'はじめまして。', close: 'よろしくお願いします。' };
 const iAm = (kana) => `${kana}です。`;
 const right = (kana) => `${kana}さんですね。`, call = (kana) => `${kana}さん！`;
-export const RECORDINGS = [...Object.values(SAY), ...NAMES.flatMap(([, kana]) => [right(kana), call(kana)]), ...Object.values(ANSWER), ...NAMES.map(([, kana]) => iAm(kana))];
+export const RECORDINGS = {
+  cafe: [...Object.values(SAY), ...NAMES.flatMap(([, kana]) => [right(kana), call(kana)])],
+  answers: [...Object.values(ANSWER), ...NAMES.map(([, kana]) => iAm(kana))],
+};
 const withName = (name, build) => { const kana = spokenName(name); return kana && build(kana); };
 
 export const STEPS = {

@@ -1,6 +1,8 @@
 // Talking to someone: the offer when you are close, the panel, and turning to face each other.
 // What is understood and answered is decided in quest-introduce.js.
 import { createIntroduction, findName, hintFor, STEPS } from './quest-introduce.js';
+import { INTRODUCE } from './abilities.js';
+import { CAST } from './voices.js';
 import { createVoice, NOT_HEARD } from './voice.js';
 import { keepAboveKeyboard, tiltAbove, shortWay, isTouch } from './panel.js';
 
@@ -15,7 +17,7 @@ const NO_VOICE_NOTE = 'This browser has no voice input, so type your answer.';
 const $ = (id) => document.getElementById(id);
 const show = (el, text) => { el.textContent = text; el.hidden = !text; };
 
-export function createTalk({ game, sound, speech, canOffer, onChange }) {
+export function createTalk({ game, sound, speech, progress, canOffer, onChange }) {
   const { player, view, motion, renderer, camera } = game;
   const person = game.people.find((p) => p.name === PERSON);
   const restingYaw = person.rotation.y, mouth = person.getObjectByName('mouth');
@@ -23,6 +25,7 @@ export function createTalk({ game, sound, speech, canOffer, onChange }) {
   let answering = false; // the voice is saying the player's answer, not the person's line
   let lastName = ''; // from earlier in this visit, so the hint can use it
   const panel = $('talk'), offer = $('talk-offer'), input = $('talk-input'), mic = $('talk-mic'), hint = $('talk-hint'), hintButton = $('talk-hint-button');
+  let helped = false, wrong = 0; // for the saved progress
   let quest = null, before = null, turning = false;
 
   const voice = createVoice({
@@ -51,7 +54,7 @@ export function createTalk({ game, sound, speech, canOffer, onChange }) {
     if (sound.on) sayTheirs();
   }
 
-  function sayTheirs() { answering = false; speech.speak(current.say); }
+  function sayTheirs() { answering = false; speech.speak(CAST[PERSON].file, current.say); }
 
   // The answer for this step, with the player's name if they have typed or said it.
   function fillHint() {
@@ -63,10 +66,11 @@ export function createTalk({ game, sound, speech, canOffer, onChange }) {
   function sayAnswer() {
     voice.cancel();
     answering = true;
-    speech.speak(fillHint().say);
+    speech.speak(CAST.answers.file, fillHint().say);
   }
 
   function showHint(open) {
+    if (open) helped = true;
     hint.hidden = !open;
     hintButton.setAttribute('aria-expanded', open);
     hintButton.textContent = open ? 'Hide hint' : 'Hint';
@@ -93,6 +97,8 @@ export function createTalk({ game, sound, speech, canOffer, onChange }) {
     const wasOn = quest.step;
     const result = quest.hear(guesses);
     if (!result.heard) return;
+    if (!result.understood) wrong += 1;
+    if (quest.step === 'done' && wasOn !== 'done') progress.record(INTRODUCE, { helped, wrong });
     show($('talk-heard'), `You said: ${result.heard}`);
     show($('talk-note'), result.note);
     if (quest.name) lastName = quest.name;
@@ -108,6 +114,8 @@ export function createTalk({ game, sound, speech, canOffer, onChange }) {
   function begin() {
     voice.cancel();
     quest = createIntroduction();
+    helped = false;
+    wrong = 0;
     input.value = '';
     show($('talk-heard'), '');
     show($('talk-note'), '');
@@ -126,6 +134,7 @@ export function createTalk({ game, sound, speech, canOffer, onChange }) {
   function open() {
     if (quest || offer.hidden) return;
     before = { following: view.following, pitch: player.pitch };
+    speech.load(CAST.answers.file); // ready before the first hint
     view.setFollowing(false); // face to face
     offer.hidden = true;
     panel.hidden = false;
@@ -195,7 +204,11 @@ export function createTalk({ game, sound, speech, canOffer, onChange }) {
 
   game.onFrame((dt) => {
     const dx = person.position.x - player.position.x, dz = person.position.z - player.position.z;
-    if (!quest) offer.hidden = !canOffer() || Math.hypot(dx, dz) > NEAR;
+    if (!quest) {
+      const offered = canOffer() && Math.hypot(dx, dz) <= NEAR;
+      if (offered && offer.hidden) $('talk-offer-verb').textContent = progress.get(INTRODUCE) ? 'Talk again' : 'Talk';
+      offer.hidden = !offered;
+    }
     const loud = quest && !answering && !motion.reduced ? speech.level() : 0;
     mouth.visible = loud > 0.02;
     if (mouth.visible) mouth.scale.set(1 - loud * 0.2, 0.25 + loud, 1);

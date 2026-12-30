@@ -26,13 +26,15 @@ async function boot() {
     showMessage('3D is not available here', 'This street needs 3D graphics. Try an up-to-date Chrome, Safari, Edge or Firefox, or another device.');
     return;
   }
-  let game, talk, reading, sound, speech, createTalk, createReading, createSound, createSpeech;
+  let game, talk, reading, sound, speech, progress, canDo, createTalk, createReading, createSound, createSpeech, createProgress, createCanDo;
   try {
     const { startGame } = await import('./game.js');
     ({ createTalk } = await import('./talk.js'));
     ({ createReading } = await import('./read.js'));
     ({ createSound } = await import('./sound.js'));
     ({ createSpeech } = await import('./speech.js'));
+    ({ createProgress } = await import('./progress.js'));
+    ({ createCanDo } = await import('./can-do.js'));
     game = startGame({
       canvas, stick: $('stick'),
       onLost: () => {
@@ -54,12 +56,16 @@ async function boot() {
     document.body.classList.toggle('walking', !open);
     (open ? start : canvas).focus({ preventScroll: true });
   };
+  progress = createProgress();
+  canDo = createCanDo(progress);
+  $('can-open').hidden = false;
   sound = createSound(game.player);
   game.onFrame(sound.frame);
   speech = createSpeech({ onTalking: (talking) => sound.setTalking(talking) });
+  speech.load('cafe'); // the first person you meet
   // While talking or reading, walking stops and the other buttons step aside.
   const panels = {
-    game, sound, speech,
+    game, sound, speech, progress,
     canOffer: () => card.hidden && $('message').hidden && !talk?.isOpen && !reading?.isOpen,
     onChange: (open) => {
       for (const button of corner) button.hidden = open;
@@ -72,7 +78,7 @@ async function boot() {
   reading = createReading(panels);
   start.textContent = 'Start walking';
   start.disabled = false;
-  start.addEventListener('click', () => { sound.begin(); speech.begin(); setCard(false); });
+  start.addEventListener('click', () => { sound.begin(); speech.begin(); setCard(false); canDo.hideWelcome(); });
   help.addEventListener('click', () => setCard(true));
 
   // Switch between following behind the player and seeing through their eyes.

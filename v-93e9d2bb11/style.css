@@ -80,3 +80,20 @@ kbd { font: inherit; opacity: 0.65; margin-left: 6px; }
 #talk-listen { margin-top: 8px; }
 #talk-hear-answer { display: block; margin-top: 6px; }
 #talk.short:has(#talk-hint:not([hidden])) #talk-listen { display: none; } /* room for the hint above a phone keyboard */
+
+/* What I can do */
+#card .quiet { color: var(--ink); background: rgba(255, 244, 226, 0.14); }
+#can-open { width: 100%; min-height: 44px; margin-top: 8px; }
+.panel #welcome { color: var(--lamp); font-weight: 700; }
+#can header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#can-title:focus { outline: none; }
+#can button { min-height: 44px; padding: 0 16px; }
+#can p { margin: 12px 0 0; }
+#can h2 { margin: 16px 0 0; font-size: 0.9375rem; color: var(--lamp); }
+#can ul { margin: 0; padding: 0; list-style: none; }
+#can li { padding: 8px 0; border-bottom: 1px solid rgba(255, 244, 226, 0.14); }
+#can .detail { display: block; color: var(--soft); font-size: 0.875rem; }
+#can #can-note { font-size: 0.8125rem; }
+#can-over, #can-ask { margin-top: 12px; }
+#can-ask { padding: 12px 14px 14px; border-radius: 12px; background: rgba(255, 244, 226, 0.1); }
+#can-ask p { margin: 0 0 10px; color: var(--ink); }

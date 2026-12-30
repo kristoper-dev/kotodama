@@ -44,13 +44,17 @@ export function addArm(kit, s, coat) {
   kit.ball(0.06, s * 0.255, 0.74, -0.01, SKIN);
 }
 
-export function addBody(kit, { coat, hair, apron }) {
+export function addBody(kit, { coat, hair, apron, longHair }) {
   kit.post(0.17, 0.22, 0.62, 0, 0.68, 0, coat, { sides: 9 });
   if (apron) kit.box(0.27, 0.52, 0.04, 0, 0.62, -0.19, apron, { rx: 0.06 });
   kit.post(0.06, 0.07, 0.1, 0, 1.28, 0, SKIN, { sides: 7 });
   kit.ball(0.185, 0, 1.5, 0, SKIN, { detail: 2, sy: 1.08 });
   kit.ball(0.2, 0, 1.57, 0.055, hair, { detail: 2 });
   kit.box(0.27, 0.07, 0.08, 0, 1.6, -0.145, hair, { rx: 0.25 });
+  if (longHair) {
+    kit.box(0.3, 0.42, 0.1, 0, 1.14, 0.17, hair);
+    for (const s of [-1, 1]) kit.box(0.06, 0.34, 0.13, s * 0.185, 1.24, 0.03, hair);
+  }
   for (const s of [-1, 1]) kit.ball(0.02, s * 0.065, 1.49, -0.18, 0x2b2030, { detail: 0, sy: 1.5 });
   kit.box(0.055, 0.014, 0.015, 0, 1.415, -0.178, 0xa8544a);
 }

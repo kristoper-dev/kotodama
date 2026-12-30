@@ -7,13 +7,15 @@
 <meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. One person outside the café can be talked to: introduce yourself in Japanese by typing, or by voice where the browser allows it.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="v-d558a85050/style.css">
+<link rel="stylesheet" href="v-93e9d2bb11/style.css">
 </head>
 <body>
 <canvas id="view" tabindex="0" role="img" aria-label="A 3D evening street in a small Japanese town, with a café, a convenience store and a shrine at the far end."></canvas>
 
 <main id="card" class="panel">
+  <div id="card-main">
   <h1>Evening Street</h1>
+  <p id="welcome" hidden></p>
   <p>A café, a convenience store, and a shrine at the far end.</p>
   <dl>
     <div class="mouse-only">
@@ -34,8 +36,26 @@
     </div>
   </dl>
   <button id="start" type="button" disabled>Loading the street</button>
+  <button id="can-open" type="button" class="quiet" hidden>What I can do</button>
   <p class="small">Test version. A fluent speaker has not checked the Japanese yet.</p>
   <p class="small">Voices: <span lang="ja">VOICEVOX:四国めたん</span> (café), <span lang="ja">VOICEVOX:青山龍星</span> (answers)</p>
+  </div>
+  <section id="can" aria-labelledby="can-title" hidden>
+    <header>
+      <h1 id="can-title" tabindex="-1">What I can do</h1>
+      <button id="can-back" type="button" class="quiet">Back</button>
+    </header>
+    <p id="can-empty"></p>
+    <div id="can-alone"><h2>On my own</h2><ul></ul></div>
+    <div id="can-help"><h2>With help so far</h2><ul></ul></div>
+    <p id="can-note"></p>
+    <button id="can-over" type="button" class="quiet">Start over</button>
+    <div id="can-ask" role="group" aria-labelledby="can-question" hidden>
+      <p id="can-question">Forget everything on this list? This cannot be undone.</p>
+      <button id="can-keep" type="button">Keep it</button>
+      <button id="can-forget" type="button" class="quiet">Yes, start over</button>
+    </div>
+  </section>
 </main>
 
 <section id="message" class="panel" role="alert" hidden>
@@ -48,7 +68,7 @@
 <button id="view-button" type="button" aria-label="View: following behind. Switch to first person" hidden>View</button>
 <button id="sound-button" type="button" aria-label="Sound" hidden>Sound on</button>
 <button id="help" type="button" aria-label="Show the controls" hidden>?</button>
-<button id="talk-offer" type="button" hidden>Talk <kbd class="mouse-only">T</kbd></button>
+<button id="talk-offer" type="button" hidden><span id="talk-offer-verb">Talk</span> <kbd class="mouse-only">T</kbd></button>
 
 <button id="read-offer" type="button" hidden><span id="read-offer-verb">Read</span> <span id="read-offer-word" lang="ja"></span> <kbd class="mouse-only">R</kbd></button>
 
@@ -103,6 +123,6 @@
   </div>
   <p id="read-mic-note">Speak: your browser may send your voice to its maker to turn it into text.</p>
 </section>
-<script type="module" src="v-d558a85050/js/main.js"></script>
+<script type="module" src="v-93e9d2bb11/js/main.js"></script>
 </body>
 </html>
