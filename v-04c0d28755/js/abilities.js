@@ -1,15 +1,19 @@
 // Turns saved progress into things the player can do, in words. Pure text and rules, no page code.
 // Progress means ability here: no points, coins or streaks.
 import { SIGNS, written } from './signs-to-read.js';
+import { QUESTS } from './quests.js';
 
-export const INTRODUCE = 'quest:introduce';
+export const questId = (id) => `quest:${id}`; // saved on players' devices, so never rename a quest's id
 export const wordId = (word) => `word:${written(word)}`;
 export const signId = (id) => `sign:${id}`;
 
 // A word on two signs is one ability.
 const words = new Map(Object.values(SIGNS).flat().map((word) => [wordId(word), word]));
+// Quests the game no longer has. What the player could do still counts.
+const EARLIER = [{ id: 'quest:drink', can: 'I can order a drink', jp: '', english: 'Politely, at a café', did: 'you ordered a drink' }];
 export const ABILITIES = [
-  { id: INTRODUCE, can: 'I can introduce myself', jp: '', english: 'In Japanese, meeting someone new', did: 'you introduced yourself' },
+  ...QUESTS.map(({ id, ability }) => ({ id: questId(id), jp: '', ...ability })),
+  ...EARLIER,
   ...[...words].map(([id, word]) => ({ id, can: 'I can read', jp: written(word), english: word.english, did: 'you practised' })),
 ];
 
@@ -44,7 +48,7 @@ export function welcomeBack(progress) {
 }
 
 export const NOTES = {
-  empty: 'Nothing here yet. Talk to the person at the café, or read a sign on the street.',
+  empty: 'Nothing here yet. Talk to someone on the street, or read a sign.',
   saving: 'Kept on this device only. Clearing your browser’s data removes it. Safari may also remove it if you do not play for 7 days.',
   notSaving: 'This browser is not letting the game save, so this list is lost when you close or reload the page.',
 };

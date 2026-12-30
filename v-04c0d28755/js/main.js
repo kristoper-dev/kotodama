@@ -7,7 +7,7 @@ function showMessage(title, text) {
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message').hidden = false;
-  for (const id of ['talk', 'talk-offer', 'read', 'read-offer']) $(id).hidden = true;
+  for (const id of ['talk', 'talk-offer', 'read', 'read-offer', 'skip']) $(id).hidden = true;
   for (const button of corner) button.hidden = true;
   card.hidden = $('stick').hidden = true;
 }
@@ -62,7 +62,7 @@ async function boot() {
   sound = createSound(game.player);
   game.onFrame(sound.frame);
   speech = createSpeech({ onTalking: (talking) => sound.setTalking(talking) });
-  speech.load('cafe'); // the first person you meet
+  speech.load('cafe'); // the first person you meet. The others load when you walk up to them
   // While talking or reading, walking stops and the other buttons step aside.
   const panels = {
     game, sound, speech, progress,

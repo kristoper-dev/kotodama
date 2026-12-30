@@ -8,11 +8,11 @@ export const VOICES = {
   takehiro: { name: 'Kurono Takehiro', credit: 'VOICEVOX:玄野武宏', kind: 'man', speaker: 11 },
 };
 
-// `file` is the recordings in voice/. The people without one do not speak until item G4.
+// `file` is the recordings in voice/. `where` is for the page: "the person at the café".
 export const CAST = {
-  'cafe-person': { voice: 'metan', file: 'cafe' },
+  'cafe-person': { voice: 'metan', file: 'cafe', where: 'at the café' },
   answers: { voice: 'ryusei', file: 'answers' }, // the hints, for the player to copy
-  'store-person': { voice: 'akashi' },
-  'shrine-person': { voice: 'himari' },
+  'store-person': { voice: 'akashi', file: 'store', where: 'at the store' },
+  'shrine-person': { voice: 'himari', file: 'shrine', where: 'at the shrine' },
 };
 // Free for the next man who appears: takehiro.

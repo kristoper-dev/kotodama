@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kotodama: Evening Street</title>
-<meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. Three people can be talked to in Japanese, by typing, or by voice where the browser allows it: introduce yourself, order a drink, shop, and ask the way.">
+<meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. Three people can be talked to in Japanese, by typing, or by voice where the browser allows it: introduce yourself, visit the café, shop, and ask the way.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="v-dd38db65a4/style.css">
+<link rel="stylesheet" href="v-04c0d28755/style.css">
 </head>
 <body>
 <canvas id="view" tabindex="0" role="img" aria-label="A 3D evening street in a small Japanese town, with a café, a convenience store and a shrine at the far end."></canvas>
@@ -88,6 +88,7 @@
   <p id="talk-heard" aria-live="polite" hidden></p>
   <p id="talk-note" aria-live="polite" hidden></p>
   <p id="talk-goal"></p>
+  <ul id="talk-menu" aria-label="Menu" hidden></ul>
   <div id="talk-hint" hidden><span class="jp" lang="ja"></span> <span class="romaji"></span> <span class="english"></span>
     <button id="talk-hear-answer" type="button" class="quiet">Hear the answer</button></div>
   <div id="talk-tools">
@@ -104,6 +105,8 @@
   <p id="talk-mic-note"></p>
   </div>
 </section>
+
+<button id="skip" type="button" hidden>Skip</button>
 
 <section id="read" class="panel sheet" aria-label="Reading a sign" hidden>
   <header>
@@ -127,6 +130,6 @@
   </div>
   <p id="read-mic-note">Speak: your browser may send your voice to its maker to turn it into text.</p>
 </section>
-<script type="module" src="v-dd38db65a4/js/main.js"></script>
+<script type="module" src="v-04c0d28755/js/main.js"></script>
 </body>
 </html>

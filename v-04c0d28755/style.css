@@ -44,6 +44,14 @@ kbd { font: inherit; opacity: 0.65; margin-left: 6px; }
 .sheet { width: min(560px, calc(100% - 24px)); padding: 14px 18px 16px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--keyboard, 0px)); max-height: calc(100% - var(--keyboard, 0px) - 24px); }
 .sheet p { margin: 0; }
 .sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+#talk-title { margin: 0; font-size: 1rem; line-height: 1.4; }
+#talk-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin: 6px 0 0; padding: 8px 12px; list-style: none; border-radius: 10px; background: rgba(255, 244, 226, 0.1); font-size: 0.8125rem; color: var(--soft); }
+#talk-menu span { display: block; color: var(--ink); font-size: 1rem; line-height: 1.4; }
+#talk-menu li { padding: 2px 0; }
+#skip { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border-radius: 22px; color: var(--ink); background: var(--panel); }
+#talk-choices { display: grid; gap: 8px; }
+#talk-choices button { min-height: 52px; padding: 6px 16px; text-align: left; }
+#talk-choices .detail { display: block; font-size: 0.875rem; font-weight: 400; }
 #talk-steps { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; color: var(--soft); }
 #talk-steps [aria-current] { color: var(--lamp); font-weight: 700; }
 .sheet .jp { color: var(--ink); font-size: 1.3rem; line-height: 1.4; }
@@ -61,11 +69,12 @@ kbd { font: inherit; opacity: 0.65; margin-left: 6px; }
 #talk-tools, #read-tools { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
 #talk-tools button, #read-tools button, #talk-leave, #read-leave, #talk-listen, #talk-hear-answer { min-height: 44px; padding: 0 16px; }
 .sheet button.quiet { color: var(--ink); background: rgba(255, 244, 226, 0.14); }
+#talk-tools #talk-mic { flex: 1 1 auto; min-height: 52px; } /* speaking comes first, typing is the backup */
 #talk-mic[aria-pressed="true"], #read-mic[aria-pressed="true"] { color: #fff; background: #b5342c; }
 .sheet #talk-mic-note, .sheet #read-mic-note { margin-top: 8px; font-size: 0.8125rem; color: var(--soft); }
 /* When a phone keyboard takes half the screen, keep only what is needed to answer. */
-.sheet.short #talk-steps, .sheet.short #talk-mic-note, .sheet.short #read-mic-note, .sheet.short #read-count { display: none; }
-.sheet.short header { position: absolute; top: 10px; right: 14px; margin: 0; }
+.sheet.short:not(.choosing) #talk-title, .sheet.short #talk-steps, .sheet.short #talk-mic-note, .sheet.short #read-mic-note, .sheet.short #read-count { display: none; }
+.sheet.short:not(.choosing) header { position: absolute; top: 10px; right: 14px; margin: 0; }
 .sheet.short #talk-line, .sheet.short #read-word { padding-right: 84px; }
 
 /* Reading a sign */

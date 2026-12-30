@@ -10,9 +10,16 @@ export function createView(camera, player, hero, solids, motion) {
   let following = true;
   let distance = FOLLOW_DISTANCE;
   camera.rotation.order = 'YXZ';
+  let film = null; // a fixed camera place { x, y, z, yaw, pitch }, while something is shown
 
   function update(dt) {
     const { position, yaw, pitch } = player;
+    if (film) {
+      camera.position.set(film.x, film.y, film.z);
+      camera.rotation.set(film.pitch, film.yaw, 0);
+      hero.group.visible = true;
+      return;
+    }
     camera.rotation.set(pitch, yaw, 0);
 
     if (!following) {
@@ -35,6 +42,8 @@ export function createView(camera, player, hero, solids, motion) {
 
   return {
     update,
+    get film() { return film; },
+    setFilm(shot) { film = shot; },
     get following() { return following; },
     setFollowing(on) { following = on; distance = FOLLOW_DISTANCE; },
     toggle() { this.setFollowing(!following); return following; },

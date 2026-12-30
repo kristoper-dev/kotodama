@@ -41,6 +41,15 @@ export function addCrossing(kit) {
   for (let i = 0; i < 18; i++) kit.box(0.5, 0.1, 0.08, -4.25 + i * 0.5, 0.98, 26.35, i % 2 ? 0x2d2a36 : 0xf0bf3a);
   kit.box(44, 0.12, 4.4, 0, -0.12, 30, 0x6a6470);
   for (let i = 0; i < 44; i++) kit.box(0.24, 0.1, 2.3, -21.5 + i, 0, 30, 0x54423f);
+  // The station platform across the tracks: on the left as you walk down from the shrine.
+  kit.box(16, 0.62, 2.6, 13, 0, 33.4, 0x85819a);
+  kit.box(16, 0.03, 0.3, 13, 0.62, 32.4, 0xf0bf3a);
+  for (const x of [6.5, 11, 15.5]) kit.box(0.16, 2.5, 0.16, x, 0.62, 33.9, 0x4d5a66);
+  kit.box(14, 0.16, 2.8, 12.5, 3.12, 33.5, 0x3d4866);
+  kit.box(13, 0.05, 0.14, 12.5, 3.06, 33.2, 0xfff0c4, G);
+  kit.box(2.6, 0.6, 0.08, 7.4, 2.2, 33.0, 0xeaf6ff, G);
+  kit.box(2.6, 0.14, 0.09, 7.4, 2.2, 32.99, 0x3f7fc4, G);
+  kit.box(1.8, 0.1, 0.45, 8.9, 1.05, 34.2, 0x4a8fa8);
   for (const s of [-1, 1]) kit.box(44, 0.12, 0.09, 0, 0.1, 30 + s * 0.6, 0xb4b7c6);
 }
 
