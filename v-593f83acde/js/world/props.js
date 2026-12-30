@@ -2,6 +2,8 @@
 import * as THREE from '../three.js';
 import { STREET, SHRINE, PROPS } from '../layout.js';
 import { seeded } from './kit.js';
+import { addWritingBoard } from './writing-board.js';
+import { addKanjiStand } from './kanji-stand.js';
 
 const G = { batch: 'glow' };
 
@@ -54,6 +56,8 @@ export function addCrossing(kit) {
 }
 
 const makers = {
+  writingBoard: addWritingBoard,
+  kanjiStand: addKanjiStand,
   pole(kit, p) {
     const s = Math.sign(p.x);
     kit.post(0.11, 0.16, 7.6, p.x, 0, p.z, 0x767283);

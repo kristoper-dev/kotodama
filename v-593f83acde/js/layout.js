@@ -41,6 +41,7 @@ export const PROPS = [
   { kind: 'planter', x: -4.6, z: 8.0, w: 0.6, d: 1.3 },
   { kind: 'planter', x: -4.6, z: 15.9, w: 0.6, d: 1.3 },
   { kind: 'planter', x: 4.6, z: -9.0, w: 0.6, d: 1.3 },
+  { kind: 'writingBoard', x: -4.55, z: 0.5, w: 0.5, d: 2.3 },
   { kind: 'menuBoard', x: -4.2, z: 13.3, w: 0.5, d: 0.7 },
   { kind: 'bicycle', x: 4.45, z: 19.6, w: 0.7, d: 1.7 },
   { kind: 'toriiPost', x: -2.7, z: -23.6, r: 0.3 },
@@ -50,10 +51,15 @@ export const PROPS = [
   { kind: 'offeringBox', x: 0, z: -32.2, w: 1.7, d: 0.8 },
   { kind: 'shrineHall', x: 0, z: -35.8, w: 7.4, d: 5.6 },
   { kind: 'washBasin', x: 6.6, z: -26.6, w: 2.2, d: 1.3 },
+  { kind: 'kanjiStand', x: -5.9, z: -31.4, w: 3.0, d: 1.1 },
   { kind: 'cherry', x: -6.6, z: -27.4, r: 0.4 },
   { kind: 'pine', x: 7.6, z: -33.4, r: 0.4 },
   { kind: 'pine', x: -7.8, z: -36.4, r: 0.4 },
 ];
+
+// Places with something to do by hand. `reach` is how near the player must be, in metres.
+const spot = (kind, reach) => ({ ...PROPS.find((p) => p.kind === kind), reach });
+export const SPOTS = { write: spot('writingBoard', 2.5), build: spot('kanjiStand', 3.1) };
 
 // Where the three characters stand. How each one looks is in world/people.js, their voices are in voices.js,
 // and what they talk about is in quests.js.

@@ -2,9 +2,13 @@
 // Progress means ability here: no points, coins or streaks.
 import { SIGNS, written } from './signs-to-read.js';
 import { QUESTS } from './quests.js';
+import { LETTERS } from './letters.js';
+import { KANJI } from './kanji.js';
 
 export const questId = (id) => `quest:${id}`; // saved on players' devices, so never rename a quest's id
 export const wordId = (word) => `word:${written(word)}`;
+export const letterId = (kana) => `write:${kana}`;
+export const kanjiId = (kanji) => `build:${kanji}`;
 export const signId = (id) => `sign:${id}`;
 
 // A word on two signs is one ability.
@@ -15,6 +19,8 @@ export const ABILITIES = [
   ...QUESTS.map(({ id, ability }) => ({ id: questId(id), jp: '', ...ability })),
   ...EARLIER,
   ...[...words].map(([id, word]) => ({ id, can: 'I can read', jp: written(word), english: word.english, did: 'you practised' })),
+  ...LETTERS.map(({ kana, sound }) => ({ id: letterId(kana), can: 'I can write', jp: kana, english: `The sound "${sound}", from memory`, did: 'you wrote' })),
+  ...KANJI.map(({ kanji, word, english }) => ({ id: kanjiId(kanji), can: 'I can build and say', jp: kanji, english: `"${english[0].toUpperCase()}${english.slice(1)}", as in ${word.romaji}`, did: 'you built' })),
 ];
 
 const midnight = (time) => new Date(time).setHours(0, 0, 0, 0);
@@ -48,7 +54,7 @@ export function welcomeBack(progress) {
 }
 
 export const NOTES = {
-  empty: 'Nothing here yet. Talk to someone on the street, or read a sign.',
+  empty: 'Nothing here yet. Talk to someone on the street, read a sign, or write a letter at the board.',
   saving: 'Kept on this device only. Clearing your browser’s data removes it. Safari may also remove it if you do not play for 7 days.',
   notSaving: 'This browser is not letting the game save, so this list is lost when you close or reload the page.',
 };

@@ -1,17 +1,19 @@
 // Talking to someone: the offer when you are close, the panel, and turning to face each other.
-// It runs every quest in quests.js. What is understood and answered is decided there and in conversation.js.
+// It runs every quest in quests.js. With swapped roles the player is the staff member, seen over their shoulder, and
+// someone else stands where the player was. What is understood and answered is decided there and in conversation.js.
 import { createConversation } from './conversation.js';
 import { questsOf } from './quests.js';
 import { questId } from './abilities.js';
 import { levelOf, suits } from './level.js';
 import { CAST } from './voices.js';
 import { createVoice, NOT_HEARD } from './voice.js';
+import { clearDistance } from './collision.js';
 import { keepAboveKeyboard, tiltAbove, shortWay, isTouch } from './panel.js';
 
 const NEAR = 2.3; // metres
 const FACE_HEIGHT = 1.55; // of the person, above the ground they stand on
 const HELD_HEIGHT = 1.46; // to fit their face and what they hold out
-const TABLE_HEIGHT = 1.3, TABLE_AWAY = 2.8; // the middle of the picture inside the café, from its camera
+const BEHIND = 1.25, BESIDE = 0.62, ABOVE = 1.82; // the camera at the staff member's shoulder, in metres
 const VOICE_NOTE = 'Speak: your browser may send your voice to its maker to turn it into text.';
 const KEYBOARD_TIP = 'You can still speak: tap the typing box, choose a Japanese keyboard, and use the microphone on the keyboard.';
 const NO_VOICE_NOTE = 'This browser has no voice input, so type your answer.';
@@ -21,7 +23,7 @@ const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const show = (el, text) => { el.textContent = text; el.hidden = !text; };
 
 export function createTalk({ game, sound, speech, progress, canOffer, onChange }) {
-  const { player, view, motion, renderer, camera, things, visit } = game;
+  const { player, hero, view, motion, renderer, camera, things, visit, solids } = game;
   const people = game.people.filter((body) => questsOf(body.name).length)
     .map((body) => ({ id: body.name, body, restingYaw: body.rotation.y, mouth: body.getObjectByName('mouth') }));
   let near = null; // the person who can be talked to now
@@ -29,16 +31,46 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
   let current = null; // the line on screen
   let answering = false; // the voice is saying the player's answer, not the person's line
   let lastName = ''; // from earlier in this visit, so the hint can use it
-  const panel = $('talk'), offer = $('talk-offer'), input = $('talk-input'), mic = $('talk-mic'), hint = $('talk-hint'), hintButton = $('talk-hint-button'), choices = $('talk-choices'), other = $('talk-other'), skip = $('skip');
+  const panel = $('talk'), offer = $('talk-offer'), input = $('talk-input'), mic = $('talk-mic'), hint = $('talk-hint'), hintButton = $('talk-hint-button'), choices = $('talk-choices'), other = $('talk-other'), skip = $('skip'), swap = $('talk-swap'), roles = $('talk-roles');
   let helped = false, wrong = 0; // for the saved progress
   let quest = null, talk = null; // which quest is being played, and how far it is
   let memory = {}; // what one café visit remembers, such as what was ordered
+  let role = 'customer'; // who the player is: the customer, or the staff member
   let before = null, turning = false;
 
   const place = () => (visit.inside ? 'cafe' : '');
-  const questsHere = (id = person.id) => questsOf(id, place(), levelOf(progress));
+  const questsHere = (id = person.id, as = role) => questsOf(id, place(), levelOf(progress), as);
   // The other quest to go on with. Introducing yourself leads to the café door, and ordering leads to paying.
   const nextQuest = () => questsHere().find((q) => q !== quest);
+  // The same situation from the other side. Not halfway through a café visit.
+  const swapped = () => !place() && questsHere(person.id, role === 'staff' ? 'customer' : 'staff')[questsHere().indexOf(quest)];
+  // Whose voice says what: the game's lines, and the answers for the player to copy.
+  const theirFile = () => (role === 'staff' ? CAST.answers : CAST[person.id]).file;
+  const answerFile = () => (role === 'staff' ? CAST[person.id] : CAST.answers).file;
+  const theirMouth = () => (role === 'staff' ? hero.mouth : person.mouth);
+
+  function setRole(next) {
+    if (role === next) return;
+    for (const mouth of [hero.mouth, person.mouth]) mouth.visible = false;
+    role = next;
+    const staff = role === 'staff';
+    hero.setVisitor(staff);
+    visit.setStaff(staff);
+    if (!visit.inside) view.setFilm(staff ? overShoulder() : null);
+    turning = true;
+  }
+
+  // Behind the staff member's left shoulder, since the right hand holds things, looking at the customer. Walls push it closer.
+  function overShoulder(pitch = -0.15) {
+    const { x, z } = person.body.position, dx = player.position.x - x, dz = player.position.z - z, gap = Math.hypot(dx, dz) || 1;
+    const ahead = { x: dx / gap, z: dz / gap }, side = { x: ahead.z, y: 0, z: -ahead.x };
+    const beside = clearDistance({ x, y: ABOVE, z }, side, BESIDE, solids);
+    const from = { x: x + side.x * beside, y: ABOVE, z: z + side.z * beside };
+    const back = clearDistance(from, { x: -ahead.x, y: 0, z: -ahead.z }, BEHIND, solids);
+    const at = { x: from.x - ahead.x * back, z: from.z - ahead.z * back };
+    const lookX = player.position.x - at.x, lookZ = player.position.z - at.z;
+    return { x: at.x, y: ABOVE, z: at.z, yaw: Math.atan2(-lookX, -lookZ) - 0.12, pitch, height: FACE_HEIGHT, away: Math.hypot(lookX, lookZ) };
+  }
 
   const voice = createVoice({
     onState(listening) {
@@ -67,7 +99,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
     if (sound.on) sayTheirs();
   }
 
-  function sayTheirs() { answering = false; speech.speak(CAST[person.id].file, current.say); }
+  function sayTheirs() { answering = false; speech.speak(theirFile(), current.say); }
 
   // The answer for this step, with the player's name if they have typed or said it.
   function fillHint() {
@@ -79,7 +111,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
   function sayAnswer() {
     voice.cancel();
     answering = true;
-    speech.speak(CAST.answers.file, fillHint().say);
+    speech.speak(answerFile(), fillHint().say);
   }
 
   function showHint(open) {
@@ -99,13 +131,14 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
       if (id === talk.step) item.setAttribute('aria-current', 'step');
       return item;
     }));
-    $('talk-goal').textContent = done ? quest.finished : `Goal: ${quest.steps[talk.step].goal}`;
+    $('talk-goal').textContent = done ? quest.finished : `Goal: ${talk.goal}`;
     if (!done) fillHint();
     $('talk-form').hidden = hintButton.hidden = done;
     mic.hidden = done || !voice.supported;
     $('talk-again').hidden = !done || Boolean(talk.going);
     const next = done && !talk.going && nextQuest();
     other.hidden = !next;
+    swap.hidden = !done || Boolean(talk.going) || !swapped();
     if (next) other.textContent = next.title;
     const menu = quest.menu && talk.step === 'order' ? quest.menu.filter((dish) => suits(dish, talk.level)) : [];
     showMenu(menu);
@@ -145,7 +178,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
   async function walk(run) {
     voice.cancel();
     talk = null;
-    person.mouth.visible = false;
+    theirMouth().visible = false;
     turning = false;
     panel.hidden = true;
     skip.hidden = motion.reduced;
@@ -171,11 +204,11 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
     if (!result.understood) wrong += 1;
     if (talk.step === 'done' && wasOn !== 'done') {
       progress.record(questId(quest.id), { helped, wrong });
-      things.give(talk.held);
+      if (role === 'customer') things.give(talk.held);
       if (talk.going) goOn(talk);
     }
     if (talk.table) things.setTable(talk.table);
-    things.offer(person.id, talk.held);
+    showHeld();
     turning = true; // the view tilts down a little to what they hold
     show($('talk-heard'), `You said: ${result.heard}`);
     show($('talk-note'), result.note);
@@ -189,19 +222,27 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
     if (talk.step === 'done' && !talk.going) (other.hidden ? $('talk-again') : other).focus({ preventScroll: true });
   }
 
+  // In the person's hand. With swapped roles, the customer takes what the player hands over.
+  function showHeld() {
+    const given = role === 'staff' && (talk.finished.includes('give') || talk.held !== (quest.held ?? null));
+    things.offer(person.id, given && !talk.held?.startsWith('way-') ? null : talk.held);
+    things.handOver(given ? talk.held : null);
+  }
+
   function begin(chosen) {
     voice.cancel();
     quest = chosen;
-    talk = createConversation(quest, { level: levelOf(progress), memory });
+    talk = createConversation(quest, { level: levelOf(progress), memory, pick: (list) => list[Math.floor(Math.random() * list.length)] });
     if (talk.table) things.setTable(talk.table);
     helped = false;
     wrong = 0;
     input.value = '';
     $('talk-title').textContent = quest.title;
-    choices.hidden = true;
+    choices.hidden = roles.hidden = true;
+    show($('talk-role'), role === 'staff' ? `You are the person ${CAST[person.id].where}.` : '');
     panel.classList.remove('choosing');
     $('talk-main').hidden = $('talk-steps').hidden = false;
-    things.offer(person.id, talk.held);
+    showHeld();
     show($('talk-heard'), '');
     show($('talk-note'), '');
     showLine(talk.opening);
@@ -212,7 +253,10 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
   }
 
   // Someone with more than one quest: ask which. The first one not done yet stands out.
-  function choose(quests) {
+  function choose() {
+    const quests = questsHere();
+    $('talk-role').hidden = true;
+    showRoles();
     $('talk-title').textContent = 'What do you want to practise?';
     $('talk-main').hidden = $('talk-steps').hidden = true;
     choices.hidden = false;
@@ -231,6 +275,23 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
     (isTouch() ? panel : choices.querySelector(':not(.quiet)') ?? choices.firstChild).focus({ preventScroll: true });
   }
 
+  // Who to be. Changing it changes the list below, and the view.
+  function showRoles() {
+    roles.hidden = false;
+    roles.replaceChildren(...Object.entries(CAST[person.id].roles).map(([as, words]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = words;
+      button.setAttribute('aria-pressed', as === role);
+      button.addEventListener('click', () => {
+        setRole(as);
+        choose();
+        roles.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+      });
+      return button;
+    }));
+  }
+
   // On a touch screen, focusing would throw the keyboard up over the person.
   function focusInput() {
     if (isTouch()) panel.focus({ preventScroll: true });
@@ -247,8 +308,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
     panel.hidden = false;
     turning = true;
     onChange(true);
-    const quests = questsHere();
-    if (quests.length > 1) choose(quests); else begin(quests[0]);
+    choose();
     fitKeyboard();
   }
 
@@ -259,6 +319,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
     visit.reset();
     skip.hidden = true;
     things.offer(person.id, null);
+    setRole('customer');
     person.mouth.visible = false;
     person = quest = talk = null;
     panel.hidden = true;
@@ -278,6 +339,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
   skip.addEventListener('click', () => visit.skip());
   $('talk-again').addEventListener('click', () => begin(quest));
   other.addEventListener('click', () => begin(nextQuest()));
+  swap.addEventListener('click', () => { const next = swapped(); setRole(role === 'staff' ? 'customer' : 'staff'); begin(next); });
   $('talk-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (!input.value.trim()) return;
@@ -335,7 +397,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
       offer.hidden = !near;
     }
     if (talk) {
-      const loud = !answering && !motion.reduced ? speech.level() : 0, { mouth } = person;
+      const loud = !answering && !motion.reduced ? speech.level() : 0, mouth = theirMouth();
       mouth.visible = loud > 0.02;
       if (mouth.visible) mouth.scale.set(1 - loud * 0.2, 0.25 + loud, 1);
     }
@@ -344,7 +406,7 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
     // Turn to face each other. When the talk ends, only the person turns back.
     const ease = motion.reduced ? 1 : 1 - Math.exp(-dt * 7);
     if (visit.inside) { // both sit or stand still, so only the camera tilts to stay above the panel
-      const { film } = view, tilt = tiltAbove(panel, camera, TABLE_HEIGHT, TABLE_AWAY) - film.pitch;
+      const { film } = view, tilt = tiltAbove(panel, camera, film.height, film.away) - film.pitch;
       film.pitch += tilt * ease;
       if (Math.abs(tilt) < 0.002) turning = false;
       return;
@@ -362,6 +424,11 @@ export function createTalk({ game, sound, speech, progress, canOffer, onChange }
       player.pitch += tilt * ease;
       player.heading = player.yaw;
       left = Math.max(left, Math.abs(turn), Math.abs(tilt));
+      if (role !== 'staff' || !view.film) continue; // no film: just walked out of the café, and about to close
+      const { film } = view, shot = overShoulder(film.pitch), nod = tiltAbove(panel, camera, shot.height, shot.away) - film.pitch;
+      shot.pitch += nod * ease;
+      view.setFilm(shot);
+      left = Math.max(left, Math.abs(nod));
     }
     if (left < 0.002) { turning = false; renderer.shadowMap.needsUpdate = true; }
   });

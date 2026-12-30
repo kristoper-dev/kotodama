@@ -83,5 +83,5 @@ export function startGame({ canvas, stick, onLost }) {
   const visit = createVisit({ player, people: town.people, hero, view, things, renderer, motion, onFrame });
 
   // What later items need: the player's place, the people, and a way to pause walking.
-  return { canvas, player, view, people: town.people, things, signs: town.signs, controls, renderer, scene, camera, motion, visit, onFrame };
+  return { canvas, player, hero, solids, view, people: town.people, things, signs: town.signs, controls, renderer, scene, camera, motion, visit, onFrame };
 }

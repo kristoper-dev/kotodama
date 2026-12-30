@@ -79,7 +79,7 @@ export function makePeople() {
 }
 
 // An open mouth, hidden until they speak. js/talk.js opens and closes it with the voice.
-function makeMouth() {
+export function makeMouth() {
   const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.03, 10), new THREE.MeshBasicMaterial({ color: 0x5b2028 }));
   mouth.name = 'mouth';
   mouth.position.set(0, 1.42, -0.192);

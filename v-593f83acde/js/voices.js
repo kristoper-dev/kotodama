@@ -8,11 +8,12 @@ export const VOICES = {
   takehiro: { name: 'Kurono Takehiro', credit: 'VOICEVOX:玄野武宏', kind: 'man', speaker: 11 },
 };
 
-// `file` is the recordings in voice/. `where` is for the page: "the person at the café".
+// `file` is the recordings in voice/. `where` and `roles` are words for the page.
 export const CAST = {
-  'cafe-person': { voice: 'metan', file: 'cafe', where: 'at the café' },
-  answers: { voice: 'ryusei', file: 'answers' }, // the hints, for the player to copy
-  'store-person': { voice: 'akashi', file: 'store', where: 'at the store' },
-  'shrine-person': { voice: 'himari', file: 'shrine', where: 'at the shrine' },
+  'cafe-person': { voice: 'metan', file: 'cafe', where: 'at the café', roles: { customer: 'Be the customer', staff: 'Be the café person' } },
+  answers: { voice: 'ryusei', file: 'answers' }, // the hints, for the player to copy, and the customer when roles are swapped
+  letters: { voice: 'himari', file: 'letters' }, // the sounds at the writing board and the words at the kanji stand
+  'store-person': { voice: 'akashi', file: 'store', where: 'at the store', roles: { customer: 'Be the customer', staff: 'Be the store person' } },
+  'shrine-person': { voice: 'himari', file: 'shrine', where: 'at the shrine', roles: { customer: 'Be the visitor', staff: 'Be the shrine person' } },
 };
 // Free for the next man who appears: takehiro.

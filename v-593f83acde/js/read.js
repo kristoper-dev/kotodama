@@ -4,7 +4,7 @@ import * as THREE from './three.js';
 import { SIGNS, written, readsRight } from './signs-to-read.js';
 import { signId, wordId } from './abilities.js';
 import { createVoice } from './voice.js';
-import { keepAboveKeyboard, tiltAbove, shortWay, isTouch } from './panel.js';
+import { drawTiles, keepAboveKeyboard, tiltAbove, shortWay, isTouch } from './panel.js';
 
 const FURTHEST = 11; // metres from the player
 const AIM = 0.17; // radians: how close to the middle of the view a sign must be
@@ -104,15 +104,7 @@ export function createReading({ game, sound, progress, canOffer, onChange }) {
 
   function draw() {
     const { sounds, english, note, romaji } = word();
-    $('read-word').replaceChildren(...sounds.map(([kana, sound], i) => {
-      const tile = document.createElement('span'), jp = document.createElement('span'), say = document.createElement('span');
-      const known = reading.solved || i < reading.shown;
-      tile.className = known ? 'tile known' : 'tile';
-      jp.className = 'jp'; jp.lang = 'ja'; jp.textContent = kana;
-      say.className = 'say'; say.textContent = known ? sound : '?';
-      tile.append(jp, say);
-      return tile;
-    }));
+    drawTiles($('read-word'), sounds, reading.solved ? sounds.length : reading.shown);
     const many = reading.words.length > 1;
     $('read-count').textContent = many ? `Word ${reading.index + 1} of ${reading.words.length}` : 'Read the sign';
     $('read-goal').textContent = reading.solved ? `${romaji}: ${english}` : 'How does it sound?';

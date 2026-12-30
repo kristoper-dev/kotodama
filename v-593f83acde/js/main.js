@@ -7,7 +7,7 @@ function showMessage(title, text) {
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message').hidden = false;
-  for (const id of ['talk', 'talk-offer', 'read', 'read-offer', 'skip']) $(id).hidden = true;
+  for (const id of ['talk', 'talk-offer', 'read', 'read-offer', 'write', 'build', 'spot-offer', 'skip']) $(id).hidden = true;
   for (const button of corner) button.hidden = true;
   card.hidden = $('stick').hidden = true;
 }
@@ -26,11 +26,17 @@ async function boot() {
     showMessage('3D is not available here', 'This street needs 3D graphics. Try an up-to-date Chrome, Safari, Edge or Firefox, or another device.');
     return;
   }
-  let game, talk, reading, sound, speech, progress, canDo, createTalk, createReading, createSound, createSpeech, createProgress, createCanDo;
+  let game, talk, reading, writing, building, sound, speech, progress, canDo, createTalk, createReading, createWriting, createBuilding, createSpots, SPOTS, createSound, createSpeech, createProgress, createCanDo;
+  const panels = () => [talk, reading, writing, building].filter(Boolean);
+  const busy = () => panels().some((panel) => panel.isOpen);
   try {
     const { startGame } = await import('./game.js');
     ({ createTalk } = await import('./talk.js'));
     ({ createReading } = await import('./read.js'));
+    ({ createWriting } = await import('./write.js'));
+    ({ createBuilding } = await import('./build.js'));
+    ({ createSpots } = await import('./spots.js'));
+    ({ SPOTS } = await import('./layout.js'));
     ({ createSound } = await import('./sound.js'));
     ({ createSpeech } = await import('./speech.js'));
     ({ createProgress } = await import('./progress.js'));
@@ -38,8 +44,7 @@ async function boot() {
     game = startGame({
       canvas, stick: $('stick'),
       onLost: () => {
-        talk?.close();
-        reading?.close();
+        for (const panel of panels()) panel.close();
         showMessage('The 3D view stopped', 'Your device paused the graphics. Reload the page to carry on.');
       },
     });
@@ -64,9 +69,9 @@ async function boot() {
   speech = createSpeech({ onTalking: (talking) => sound.setTalking(talking) });
   speech.load('cafe'); // the first person you meet. The others load when you walk up to them
   // While talking or reading, walking stops and the other buttons step aside.
-  const panels = {
+  const shared = {
     game, sound, speech, progress,
-    canOffer: () => card.hidden && $('message').hidden && !talk?.isOpen && !reading?.isOpen,
+    canOffer: () => card.hidden && $('message').hidden && !busy(),
     onChange: (open) => {
       for (const button of corner) button.hidden = open;
       game.controls.setEnabled(!open);
@@ -74,8 +79,14 @@ async function boot() {
       if (!open) canvas.focus({ preventScroll: true });
     },
   };
-  talk = createTalk(panels);
-  reading = createReading(panels);
+  talk = createTalk(shared);
+  reading = createReading(shared);
+  writing = createWriting(shared);
+  building = createBuilding(shared);
+  createSpots({ ...shared, spots: [
+    { place: SPOTS.write, words: 'Write letters', open: writing.open },
+    { place: SPOTS.build, words: 'Build kanji', open: building.open },
+  ] });
   start.textContent = 'Start walking';
   start.disabled = false;
   start.addEventListener('click', () => { sound.begin(); speech.begin(); setCard(false); canDo.hideWelcome(); });
@@ -95,7 +106,7 @@ async function boot() {
   showSound();
   soundButton.addEventListener('click', () => { switchSound(); canvas.focus({ preventScroll: true }); });
   addEventListener('keydown', (e) => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !card.hidden || talk.isOpen || reading.isOpen) return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !card.hidden || busy()) return;
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     if (e.code === 'KeyV') switchView();
     if (e.code === 'KeyM') switchSound();

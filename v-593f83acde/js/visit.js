@@ -13,14 +13,17 @@ const HOST_SPOT = [-6.95, 10.2], CHAIR = [-6.2, 11.12];
 const GOODBYE_SPOT = [-2.5, 11.4];
 const AWAY = [[-1.4, 10], [-1.2, 5.5]];
 
-// Camera places. `yaw` 0 looks north, like the player.
+// Camera places. `yaw` 0 looks north, like the player. `height` and `away` say where the middle of the picture is, for tilting.
 const STREET_SHOT = { x: -0.6, y: 1.75, z: 14.2, yaw: 1.05, pitch: -0.1 };
-const TABLE_SHOT = { x: -7.3, y: 2.2, z: 13.0, yaw: -0.38, pitch: -0.32 };
+// With swapped roles: over her shoulder, looking at the customer at the table.
+const STAFF_SHOT = { x: -6.9, y: 2.0, z: 8.95, yaw: -2.72, pitch: -0.3, height: 1.2, away: 2.2 };
+const TABLE_SHOT = { x: -7.3, y: 2.2, z: 13.0, yaw: -0.38, pitch: -0.32, height: 1.3, away: 2.8 };
 
 export function createVisit({ player, people, hero, view, things, renderer, motion, onFrame }) {
   const host = people.find((p) => p.name === HOST);
   const home = { x: host.position.x, z: host.position.z, yaw: host.rotation.y };
   const legs = host.userData.legs;
+  let shotInside = TABLE_SHOT;
   let inside = false, scene = null; // scene: { walks, finish, resolve }
 
   // One person following a list of places. `body` has x, z and yaw, read and written by get and set.
@@ -102,7 +105,7 @@ export function createVisit({ player, people, hero, view, things, renderer, moti
     player.seated = true;
     host.position.set(HOST_SPOT[0], FLOOR, HOST_SPOT[1]);
     host.rotation.y = Math.atan2(-(CHAIR[0] - HOST_SPOT[0]), -(CHAIR[1] - HOST_SPOT[1]));
-    view.setFilm({ ...TABLE_SHOT });
+    view.setFilm({ ...shotInside });
   }
   function settleOutside() {
     inside = false;
@@ -120,6 +123,8 @@ export function createVisit({ player, people, hero, view, things, renderer, moti
     get inside() { return inside; },
     get playing() { return scene !== null; },
     skip: end,
+    // Whose side the camera inside is on.
+    setStaff(on) { shotInside = on ? STAFF_SHOT : TABLE_SHOT; },
 
     // She slides the door open and leads the way. The player follows and sits down.
     goIn() {
@@ -128,7 +133,7 @@ export function createVisit({ player, people, hero, view, things, renderer, moti
       return play({
         host: walk(hostBody, [[-4, 11.6], [-4.4, 12], THRESHOLD, [-6.8, 11.6], HOST_SPOT], { face: Math.atan2(-0.75, -0.92) }),
         student: walk(student, [OUTSIDE, THRESHOLD, CHAIR], { wait: 1.1, face: 0 }),
-        cut: { inside: true, shot: { ...TABLE_SHOT } },
+        cut: { inside: true, shot: { ...shotInside } },
       }, settleInside);
     },
     // The player gets up and leaves. She comes to the door too, then goes back to her place.

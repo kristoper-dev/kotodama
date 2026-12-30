@@ -4,6 +4,7 @@
 // A quest has: id, person, title, finished (shown at the end), ability (for the "What I can do" list), opening (a line),
 //   steps { id: { name, goal, hint } }, says (recordings, by voice file), respond, and sometimes:
 //   place (where it happens, if not on the street), table (what is on the table at first), menu (dishes to list while ordering),
+//   role (see quests.js), variants (different ways it can go, one is picked and becomes talk.facts), opening or goal as a function of the talk,
 //   hint(talk, { typed, lastName }) for a hint that depends on the talk, held (what the person holds at first), fix (see redo).
 // respond(text, talk) returns null when it makes no sense, or:
 //   done   steps this finishes            facts  things to remember, merged into talk.facts
@@ -31,18 +32,19 @@ export const EVERYONE_SAYS = [SORRY, HM, JAPANESE];
 // "Thank you" ends most quests.
 export const THANKS = { say: 'ありがとうございます。', hint: line('ありがとうございます。', 'arigatou gozaimasu', 'Thank you', ['ありがとうございます。']) };
 
-// `memory` is shared by the talks of one visit, such as what was ordered.
-export function createConversation(quest, { level = FIRST_LEVEL, memory = {} } = {}) {
+// `memory` is shared by the talks of one visit, such as what was ordered. `pick` chooses one of the quest's variants.
+export function createConversation(quest, { level = FIRST_LEVEL, memory = {}, pick = (list) => list[0] } = {}) {
   const order = Object.keys(quest.steps).filter((id) => suits(quest.steps[id], level));
   const done = new Set();
-  let facts = {}, misses = 0, last = quest.opening, held = quest.held ?? null, table = quest.table ?? null, going = null;
+  let facts = { ...(quest.variants && pick(quest.variants)) }, misses = 0, last = null, held = quest.held ?? null, table = quest.table ?? null, going = null;
 
   const talk = {
     get step() { return order.find((s) => !done.has(s)) ?? 'done'; },
     get facts() { return facts; },
-    opening: quest.opening, level, memory,
+    get opening() { return opening; }, level, memory,
     has: (id) => done.has(id),
   };
+  const opening = last = typeof quest.opening === 'function' ? quest.opening(talk) : quest.opening;
 
   function settle(heard, outcome) {
     const understood = outcome.ok !== false;
@@ -60,8 +62,8 @@ export function createConversation(quest, { level = FIRST_LEVEL, memory = {} } =
   }
 
   return {
-    quest,
-    opening: quest.opening,
+    quest, opening,
+    get goal() { const { goal } = quest.steps[talk.step]; return typeof goal === 'function' ? goal(talk) : goal; },
     get step() { return talk.step; },
     get misses() { return misses; },
     get facts() { return facts; },

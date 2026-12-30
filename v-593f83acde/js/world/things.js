@@ -168,6 +168,11 @@ export function makeThings(scene, people, hero) {
       door.position.z = DOOR.z + slid * DOOR.slide;
     },
     isOffered: (personId) => offered.has(personId),
+    // The customer takes it, when the player is the staff.
+    handOver(name) {
+      for (const hand of hero.theirHands) hand.clear();
+      if (THINGS[name]) hero.theirHands[THINGS[name].hand].add(make(name));
+    },
     // The player walks away with it.
     give(name) {
       if (!THINGS[name]) return;

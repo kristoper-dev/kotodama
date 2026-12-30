@@ -10,14 +10,14 @@ export function createView(camera, player, hero, solids, motion) {
   let following = true;
   let distance = FOLLOW_DISTANCE;
   camera.rotation.order = 'YXZ';
-  let film = null; // a fixed camera place { x, y, z, yaw, pitch }, while something is shown
+  let film = null; // a fixed camera place { x, y, z, yaw, pitch }, while something is shown. With `alone` the player is left out
 
   function update(dt) {
     const { position, yaw, pitch } = player;
     if (film) {
       camera.position.set(film.x, film.y, film.z);
       camera.rotation.set(film.pitch, film.yaw, 0);
-      hero.group.visible = true;
+      hero.group.visible = !film.alone;
       return;
     }
     camera.rotation.set(pitch, yaw, 0);
