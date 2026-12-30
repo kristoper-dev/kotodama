@@ -1,36 +1,37 @@
 // The first quest: greet, say your name, finish politely.
 // Decides what the player MEANT and what the person answers. No drawing or page code.
 // Tested by tools/check_quest.mjs. All Japanese here is AI-written and not yet checked by a fluent speaker.
-import { contains, plain, sameWord, spellOut, toRomaji } from './japanese.js';
+import { contains, ENGLISH, plain, sameWord, spellOut, toRomaji } from './japanese.js';
+import { line, EVERYONE_SAYS } from './conversation.js';
 import { NAMES, spokenName } from './spoken-names.js';
 
-// `say` is what the voice says: the names of recordings in voice/cafe.json (or voice/answers.json for the hints), played one after another.
-// They use kanji and no spaces, because the recording tool reads that more clearly.
-const line = (jp, romaji, english, say = []) => ({ jp, romaji, english, say: say.filter(Boolean) });
 const SAY = {
-  evening: 'こんばんは！', sorry: 'えっと…すみません、もう一度お願いします。', again: 'ん？もう一度、いいですか？', japanese: '日本語でお願いします！',
+  evening: 'こんばんは！',
   meet: 'はじめまして！', name: 'お名前は？', yoroshiku: 'どうぞよろしく。', likewise: 'こちらこそ、よろしくお願いします！', excuse: 'すみません。',
 };
 // The answers, spoken for the player to copy.
 const ANSWER = { greet: 'はじめまして。', close: 'よろしくお願いします。' };
 const iAm = (kana) => `${kana}です。`;
 const right = (kana) => `${kana}さんですね。`, call = (kana) => `${kana}さん！`;
-export const RECORDINGS = {
-  cafe: [...Object.values(SAY), ...NAMES.flatMap(([, kana]) => [right(kana), call(kana)])],
+const RECORDINGS = {
+  cafe: [...EVERYONE_SAYS, ...Object.values(SAY), ...NAMES.flatMap(([, kana]) => [right(kana), call(kana)])],
   answers: [...Object.values(ANSWER), ...NAMES.map(([, kana]) => iAm(kana))],
 };
 const withName = (name, build) => { const kana = spokenName(name); return kana && build(kana); };
 
-export const STEPS = {
+const STEPS = {
   greet: {
+    name: 'Greet',
     goal: 'Greet them. It is your first time meeting.',
     hint: line('はじめまして。', 'hajimemashite', 'Nice to meet you (first time only)', [ANSWER.greet]),
   },
   name: {
+    name: 'Name',
     goal: 'Tell them your name.',
     hint: line('レオです。', 'Reo desu', 'I’m Leo. Say your own name in place of Leo.', [iAm('レオ')]),
   },
   close: {
+    name: 'Finish',
     goal: 'Finish politely.',
     hint: line('よろしく おねがいします。', 'yoroshiku onegai shimasu', 'I look forward to knowing you', [ANSWER.close]),
   },
@@ -43,13 +44,8 @@ export function hintFor(step, name = '') {
   const romaji = toRomaji(kana);
   return line(iAm(kana), `${romaji[0].toUpperCase()}${romaji.slice(1)} desu`, `I’m ${name}.`, [iAm(kana)]);
 }
-const ORDER = ['greet', 'name', 'close'];
 
 const OPENING = line('こんばんは！', 'konbanwa!', 'Good evening!', [SAY.evening]);
-const CONFUSED = [
-  line('えっと… すみません、もういちど おねがいします。', 'etto... sumimasen, mou ichido onegai shimasu.', 'Um... sorry, once more please.', [SAY.sorry]),
-  line('ん？ もういちど いいですか。', 'n? mou ichido ii desu ka.', 'Hm? Could you say that again?', [SAY.again]),
-];
 
 const GREETINGS = ['はじめまして', 'こんばんは', 'こんにちは'];
 const PHRASES = [
@@ -77,7 +73,6 @@ const NOT_NAMES = [
   'にほんご', '日本語', 'えいご', '英語', 'コーヒー', 'みず', '水', 'すき', '好き', 'おいしい', 'いい', 'だいじょうぶ', '大丈夫', 'そう', 'どうぞ',
 ].map(plain);
 const NOT_A_NAME = /じゃ\s*(ない|あり)|では\s*(ない|あり)|ません|(ました|ます|から|ですか|すき|好き)$|[ァ-ヶー本](人|じん)$|desu\s*ka|\bja\s*nai|\bdewa\s+(nai|ari)|masen|\Bmasu\b|mashita|\S\s+(kara|ga)\b|\S\s*jin$|[0-9?？]/i;
-const ENGLISH = /\b(my name|i am|i'm|im|name is|nice to|meet you|hello|hi|hey|good (evening|morning|afternoon)|thanks?|thank you|please|yes|sorry|what|help|bye|goodbye|dont|don't|know)\b/i;
 
 // Finds the player's name, or null. `asked` is true when the person has just asked for it.
 export function findName(text, asked = false) {
@@ -111,80 +106,49 @@ export function understand(text, asked = false) {
     name: findName(text, asked),
     close: contains(text, 'よろしく') || contains(text, 'おねがいします'),
     thanks: contains(text, 'ありがとう'),
-    english: ENGLISH.test(text.replace(/’/g, "'")),
   };
 }
 
-export function createIntroduction() {
-  const done = new Set();
-  let name = '', misses = 0;
-  const step = () => ORDER.find((s) => !done.has(s)) ?? 'done';
-  const romajiName = () => { const r = toRomaji(name); return r.charAt(0).toUpperCase() + r.slice(1); };
+const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 
-  // The words that lead on to whatever is still missing.
-  function reply() {
-    const now = step(), r = romajiName();
-    if (now === 'greet') return line(`${name}さんですね。 はじめまして！`, `${r}-san desu ne. hajimemashite!`, `${r}, right? Nice to meet you!`, [withName(name, right), SAY.meet]);
-    if (now === 'name') return line('はじめまして！ おなまえは？', 'hajimemashite! o-namae wa?', 'Nice to meet you! Your name?', [SAY.meet, SAY.name]);
-    if (now === 'close') return line(`${name}さんですね。 どうぞ よろしく。`, `${r}-san desu ne. douzo yoroshiku.`, `${r}, right? Good to know you.`, [withName(name, right), SAY.yoroshiku]);
-    return line(`こちらこそ、よろしく おねがいします、${name}さん！`, `kochira koso, yoroshiku onegai shimasu, ${r}-san!`, `Likewise, I look forward to knowing you, ${r}!`, [SAY.likewise, withName(name, call)]);
-  }
-
-  function take(meaning) {
-    const before = done.size;
-    const notes = [];
-    if (meaning.greet && !done.has('greet')) {
-      done.add('greet');
-      if (meaning.morning) notes.push('おはよう (ohayou) is for mornings. In the evening, say こんばんは (konbanwa).');
-    }
-    if (meaning.name && !done.has('name')) {
-      done.add('name');
-      name = meaning.name.name;
-      if (meaning.name.usedSan) notes.push('Leave さん (san) off your own name. It is for other people.');
-      else if (!meaning.name.said) notes.push('Understood! Adding です (desu) after your name is more polite.');
-    }
-    // A polite finish only makes sense once they know who you are.
-    if (meaning.close && done.has('name')) done.add('close');
-    return done.size > before ? notes.join(' ') : null;
-  }
-
-  return {
-    opening: OPENING,
-    get step() { return step(); },
-    get name() { return name; },
-    get misses() { return misses; },
-    get finished() { return ORDER.filter((s) => done.has(s)); },
-
-    // `guesses` is what the player typed, or the browser's best guesses at what they said.
-    // Uses the first guess that makes sense, and says which one that was.
-    hear(guesses) {
-      const list = [guesses].flat().map((g) => g.trim()).filter(Boolean);
-      const asked = step() === 'name';
-      for (const heard of list) {
-        const note = take(understand(heard, asked));
-        if (note !== null) { misses = 0; return { understood: true, heard, reply: reply(), note }; }
-      }
-      misses++;
-      const heard = list[0] ?? '', meaning = understand(heard, asked);
-      let answer = CONFUSED[(misses - 1) % CONFUSED.length], note = '';
-      if (meaning.english) {
-        answer = line('にほんごで おねがいします！', 'nihongo de onegai shimasu!', 'In Japanese, please!', [SAY.japanese]);
-      } else if (meaning.close && !done.has('name')) {
-        note = 'That is how you finish. There is something to say before it.';
-      } else if (meaning.greet && done.has('greet')) {
-        note = 'You have already greeted them. Try the next part.';
-      } else if (meaning.thanks) {
-        note = 'They heard your thank-you. Try the goal below.';
-      }
-      return { understood: false, heard, reply: answer, note };
-    },
-
-    // For when the name was heard wrongly.
-    forgetName() {
-      done.delete('name');
-      done.delete('close');
-      name = '';
-      return line('すみません。 おなまえは？', 'sumimasen. o-namae wa?', 'Sorry. Your name?', [SAY.excuse, SAY.name]);
-    },
-  };
+// The words that lead on to whatever is still missing.
+function reply({ step, facts: { name } }) {
+  const r = capital(toRomaji(name ?? ''));
+  if (step === 'greet') return line(`${name}さんですね。 はじめまして！`, `${r}-san desu ne. hajimemashite!`, `${r}, right? Nice to meet you!`, [withName(name, right), SAY.meet]);
+  if (step === 'name') return line('はじめまして！ おなまえは？', 'hajimemashite! o-namae wa?', 'Nice to meet you! Your name?', [SAY.meet, SAY.name]);
+  if (step === 'close') return line(`${name}さんですね。 どうぞ よろしく。`, `${r}-san desu ne. douzo yoroshiku.`, `${r}, right? Good to know you.`, [withName(name, right), SAY.yoroshiku]);
+  return line(`こちらこそ、よろしく おねがいします、${name}さん！`, `kochira koso, yoroshiku onegai shimasu, ${r}-san!`, `Likewise, I look forward to knowing you, ${r}!`, [SAY.likewise, withName(name, call)]);
 }
+
+function respond(text, talk) {
+  const meaning = understand(text, talk.step === 'name');
+  const done = [], notes = [], facts = {};
+  if (meaning.greet && !talk.has('greet')) {
+    done.push('greet');
+    if (meaning.morning) notes.push('おはよう (ohayou) is for mornings. In the evening, say こんばんは (konbanwa).');
+  }
+  if (meaning.name && !talk.has('name')) {
+    done.push('name');
+    facts.name = meaning.name.name;
+    if (meaning.name.usedSan) notes.push('Leave さん (san) off your own name. It is for other people.');
+    else if (!meaning.name.said) notes.push('Understood! Adding です (desu) after your name is more polite.');
+  }
+  // A polite finish only makes sense once they know who you are.
+  const known = talk.has('name') || done.includes('name');
+  if (meaning.close && known && !talk.has('close')) done.push('close');
+  if (done.length) return { done, facts, note: notes.join(' '), reply: () => reply(talk) };
+
+  if (meaning.close && !known) return { ok: false, note: 'That is how you finish. There is something to say before it.' };
+  if (meaning.greet) return { ok: false, note: 'You have already greeted them. Try the next part.' };
+  if (meaning.thanks) return { ok: false, note: 'They heard your thank-you. Try the goal below.' };
+  return null;
+}
+
+export const introduce = {
+  id: 'introduce', person: 'cafe-person', title: 'Introduce yourself', finished: 'You introduced yourself in Japanese!',
+  ability: { can: 'I can introduce myself', english: 'In Japanese, meeting someone new', did: 'you introduced yourself' },
+  opening: OPENING, steps: STEPS, says: RECORDINGS, respond,
+  hint: ({ step }, { typed = '', lastName = '' }) => hintFor(step, findName(typed, true)?.name ?? lastName),
+  // For when the name was heard wrongly.
+  fix: { steps: ['name', 'close'], reply: line('すみません。 おなまえは？', 'sumimasen. o-namae wa?', 'Sorry. Your name?', [SAY.excuse, SAY.name]) },
+};

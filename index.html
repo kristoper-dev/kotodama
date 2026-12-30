@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kotodama: Evening Street</title>
-<meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. One person outside the café can be talked to: introduce yourself in Japanese by typing, or by voice where the browser allows it.">
+<meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. Three people can be talked to in Japanese, by typing, or by voice where the browser allows it: introduce yourself, order a drink, shop, and ask the way.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="v-93e9d2bb11/style.css">
+<link rel="stylesheet" href="v-dd38db65a4/style.css">
 </head>
 <body>
 <canvas id="view" tabindex="0" role="img" aria-label="A 3D evening street in a small Japanese town, with a café, a convenience store and a shrine at the far end."></canvas>
@@ -25,20 +25,20 @@
       <dt>View</dt><dd>V, or the View button</dd>
       <dt>Sound</dt><dd>M, or the Sound button</dd>
       <dt>Read</dt><dd>Look or point at a sign, then R or click</dd>
-      <dt>Talk</dt><dd>T, next to the person at the café</dd>
+      <dt>Talk</dt><dd>T, next to someone</dd>
     </div>
     <div class="touch-only">
       <dt>Walk</dt><dd>Left thumb, on the circle</dd>
       <dt>Look</dt><dd>Right thumb, drag anywhere</dd>
       <dt>View</dt><dd>Button at the top right, next to Sound</dd>
       <dt>Read</dt><dd>Look at a sign, then tap Read or the sign</dd>
-      <dt>Talk</dt><dd>Walk up to the person at the café</dd>
+      <dt>Talk</dt><dd>Walk up to someone</dd>
     </div>
   </dl>
   <button id="start" type="button" disabled>Loading the street</button>
   <button id="can-open" type="button" class="quiet" hidden>What I can do</button>
   <p class="small">Test version. A fluent speaker has not checked the Japanese yet.</p>
-  <p class="small">Voices: <span lang="ja">VOICEVOX:四国めたん</span> (café), <span lang="ja">VOICEVOX:青山龍星</span> (answers)</p>
+  <p class="small">Voices: <span lang="ja">VOICEVOX:四国めたん</span> (café), <span lang="ja">VOICEVOX:雀松朱司</span> (store), <span lang="ja">VOICEVOX:冥鳴ひまり</span> (shrine), <span lang="ja">VOICEVOX:青山龍星</span> (answers)</p>
   </div>
   <section id="can" aria-labelledby="can-title" hidden>
     <header>
@@ -72,11 +72,13 @@
 
 <button id="read-offer" type="button" hidden><span id="read-offer-verb">Read</span> <span id="read-offer-word" lang="ja"></span> <kbd class="mouse-only">R</kbd></button>
 
-<section id="talk" class="panel sheet" aria-label="Talking to the person at the café" hidden>
+<section id="talk" class="panel sheet" aria-labelledby="talk-title" hidden>
   <header>
-    <ol id="talk-steps" aria-label="Your progress"></ol>
+    <div><h2 id="talk-title"></h2><ol id="talk-steps" aria-label="Your progress"></ol></div>
     <button id="talk-leave" type="button" class="quiet">Leave</button>
   </header>
+  <div id="talk-choices" hidden></div>
+  <div id="talk-main">
   <div id="talk-line" aria-live="polite">
     <p class="jp" lang="ja" id="talk-jp"></p>
     <p class="romaji" id="talk-romaji"></p>
@@ -88,17 +90,19 @@
   <p id="talk-goal"></p>
   <div id="talk-hint" hidden><span class="jp" lang="ja"></span> <span class="romaji"></span> <span class="english"></span>
     <button id="talk-hear-answer" type="button" class="quiet">Hear the answer</button></div>
-  <form id="talk-form" autocomplete="off">
-    <input id="talk-input" type="text" maxlength="120" aria-label="Type your answer in Japanese or romaji" placeholder="Type Japanese or romaji" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
-    <button id="talk-send" type="submit">Say it</button>
-  </form>
   <div id="talk-tools">
     <button id="talk-mic" type="button" aria-pressed="false">Speak</button>
     <button id="talk-hint-button" type="button" class="quiet" aria-expanded="false" aria-controls="talk-hint">Hint</button>
     <button id="talk-rename" type="button" class="quiet" hidden>Fix my name</button>
-    <button id="talk-again" type="button" hidden>Practise again</button>
+    <button id="talk-other" type="button" hidden></button>
+    <button id="talk-again" type="button" class="quiet" hidden>Practise again</button>
   </div>
+  <form id="talk-form" autocomplete="off">
+    <input id="talk-input" type="text" maxlength="120" aria-label="Type your answer in Japanese or romaji" placeholder="Type Japanese or romaji" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+    <button id="talk-send" type="submit">Say it</button>
+  </form>
   <p id="talk-mic-note"></p>
+  </div>
 </section>
 
 <section id="read" class="panel sheet" aria-label="Reading a sign" hidden>
@@ -123,6 +127,6 @@
   </div>
   <p id="read-mic-note">Speak: your browser may send your voice to its maker to turn it into text.</p>
 </section>
-<script type="module" src="v-93e9d2bb11/js/main.js"></script>
+<script type="module" src="v-dd38db65a4/js/main.js"></script>
 </body>
 </html>

@@ -71,3 +71,6 @@ export function contains(text, phrase) {
 }
 
 export const sameWord = (a, b) => Math.abs(plain(a).length - plain(b).length) <= 1 && contains(a, b);
+
+// Clearly English, so the person asks for Japanese. Checked only when nothing Japanese was understood.
+export const ENGLISH = /\b(my name|i am|i'm|im|name is|nice to|meet you|hello|hi|hey|good (evening|morning|afternoon)|thanks?|thank you|please|yes|sorry|what|help|bye|goodbye|dont|don't|know|how much|where|water|tea|coffee|umbrella|station|left|right|red|blue|yellow|bag)\b/i;

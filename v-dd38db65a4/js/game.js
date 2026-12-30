@@ -5,6 +5,7 @@ import { createControls } from './controls.js';
 import { createPlayer } from './player.js';
 import { createView } from './view.js';
 import { makeHero } from './world/hero.js';
+import { makeThings } from './world/things.js';
 import { buildSolids } from './collision.js';
 import { createSharpness } from './sharpness.js';
 
@@ -30,6 +31,7 @@ export function startGame({ canvas, stick, onLost }) {
   const player = createPlayer(controls, solids);
   const hero = makeHero();
   scene.add(hero.group);
+  const things = makeThings(scene, town.people, hero);
   const view = createView(camera, player, hero, solids, motion);
   const sharpness = createSharpness(renderer);
 
@@ -77,5 +79,5 @@ export function startGame({ canvas, stick, onLost }) {
   });
 
   // What later items need: the player's place, the people, and a way to pause walking.
-  return { canvas, player, view, people: town.people, signs: town.signs, controls, renderer, scene, camera, motion, onFrame: (run) => everyFrame.add(run) };
+  return { canvas, player, view, people: town.people, things, signs: town.signs, controls, renderer, scene, camera, motion, onFrame: (run) => everyFrame.add(run) };
 }

@@ -6,6 +6,7 @@ import { addBody, addLeg, addArm } from './people.js';
 
 const LOOK = { coat: 0x3f6fb5, hair: 0x2b2030 };
 const HIP = 0.72, SHOULDER = 1.24;
+const HOLDING = 1.15; // how far an arm is raised when it carries something
 
 export function makeHero() {
   const group = new THREE.Group();
@@ -39,6 +40,15 @@ export function makeHero() {
   shadow.renderOrder = 1;
   group.add(shadow);
 
+  // Things the player was given, one in each hand. See things.js.
+  const hands = arms.map((arm) => {
+    const hand = new THREE.Group();
+    hand.position.set(Math.sign(arm.position.x) * 0.075, -0.5, -0.01);
+    hand.rotation.x = -HOLDING; // keeps what it holds upright
+    arm.add(hand);
+    return hand;
+  });
+
   function update(player, dt) {
     const { x, z } = player.position;
     const onPavement = Math.abs(x) > STREET.roadHalfWidth && z > SHRINE.south;
@@ -48,7 +58,8 @@ export function makeHero() {
     const swing = Math.sin(player.stride) * 0.55 * Math.min(1.25, player.pace);
     legs[0].rotation.x = arms[1].rotation.x = swing;
     legs[1].rotation.x = arms[0].rotation.x = -swing;
+    hands.forEach((hand, i) => { if (hand.children.length) arms[i].rotation.x = HOLDING; });
   }
 
-  return { group, update };
+  return { group, hands, update };
 }
