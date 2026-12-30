@@ -11,7 +11,7 @@ const LOOKS = {
   // Long hair in a red headscarf, a cream apron, and a round tray in both hands.
   'cafe-person'(kit) {
     const coat = 0x8c4a3c, scarf = 0xc7473a;
-    for (const s of [-1, 1]) { addLeg(kit, s); addArmForward(kit, s, coat); }
+    for (const s of [-1, 1]) addArmForward(kit, s, coat); // her legs are separate, see WALKERS
     addBody(kit, { coat, hair: HAIR, apron: 0xe9dcc0, longHair: true });
     kit.post(0.23, 0.29, 0.36, 0, 0.5, 0, 0x5a2f2a, { sides: 9 }); // skirt
     kit.post(0.15, 0.216, 0.13, 0, 1.665, 0.03, scarf, { sides: 10 });
@@ -51,6 +51,20 @@ const LOOKS = {
   },
 };
 
+// The people who walk somewhere, so their legs have to swing.
+const WALKERS = ['cafe-person'];
+const HIP = 0.72;
+
+// A limb built around the joint it swings from.
+export function addLimb(group, name, x, y, build) {
+  const kit = new Kit();
+  kit.at(-x, -y, 0, 0, () => build(kit));
+  const part = kit.build(name);
+  part.position.set(x, y, 0);
+  group.add(part);
+  return part;
+}
+
 export function makePeople() {
   return CHARACTERS.map((c) => {
     const kit = new Kit();
@@ -59,12 +73,13 @@ export function makePeople() {
     person.position.set(c.x, c.place === 'shrine' ? 0 : 0.08, c.z);
     person.rotation.y = c.yaw;
     person.add(makeMouth());
+    if (WALKERS.includes(c.id)) person.userData.legs = [-1, 1].map((s) => addLimb(person, `${c.id}-leg`, s * 0.1, HIP, (limb) => addLeg(limb, s)));
     return person;
   });
 }
 
 // An open mouth, hidden until they speak. js/talk.js opens and closes it with the voice.
-function makeMouth() {
+export function makeMouth() {
   const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.03, 10), new THREE.MeshBasicMaterial({ color: 0x5b2028 }));
   mouth.name = 'mouth';
   mouth.position.set(0, 1.42, -0.192);

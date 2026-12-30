@@ -9,8 +9,11 @@ export const signId = (id) => `sign:${id}`;
 
 // A word on two signs is one ability.
 const words = new Map(Object.values(SIGNS).flat().map((word) => [wordId(word), word]));
+// Quests the game no longer has. What the player could do still counts.
+const EARLIER = [{ id: 'quest:drink', can: 'I can order a drink', jp: '', english: 'Politely, at a café', did: 'you ordered a drink' }];
 export const ABILITIES = [
   ...QUESTS.map(({ id, ability }) => ({ id: questId(id), jp: '', ...ability })),
+  ...EARLIER,
   ...[...words].map(([id, word]) => ({ id, can: 'I can read', jp: written(word), english: word.english, did: 'you practised' })),
 ];
 

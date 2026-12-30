@@ -3,14 +3,19 @@
 //
 // A quest has: id, person, title, finished (shown at the end), ability (for the "What I can do" list), opening (a line),
 //   steps { id: { name, goal, hint } }, says (recordings, by voice file), respond, and sometimes:
+//   place (where it happens, if not on the street), table (what is on the table at first), menu (dishes to list while ordering),
+//   role (see quests.js), variants (different ways it can go, one is picked and becomes talk.facts), opening or goal as a function of the talk,
 //   hint(talk, { typed, lastName }) for a hint that depends on the talk, held (what the person holds at first), fix (see redo).
 // respond(text, talk) returns null when it makes no sense, or:
 //   done   steps this finishes            facts  things to remember, merged into talk.facts
 //   reply  a line, or a function run after `done` and `facts` are in place
 //   note   a tip in English               held   what the person holds now, see world/things.js
+//   going  'in', 'out' or 'away': where the player walks next, see visit.js
+//   table  what is on the café table now  memory  facts for the next talk of this visit
 //   ok     false when it does not help    sure   with ok false: it was clear but wrong, so do not try the next voice guess
 import { asksAgain } from './listen.js';
 import { ENGLISH } from './japanese.js';
+import { FIRST_LEVEL, suits } from './level.js';
 
 // `say` is what the voice says: the names of recordings in voice/, played one after another.
 // They use kanji and no spaces, because the recording tool reads that more clearly.
@@ -27,16 +32,19 @@ export const EVERYONE_SAYS = [SORRY, HM, JAPANESE];
 // "Thank you" ends most quests.
 export const THANKS = { say: 'ありがとうございます。', hint: line('ありがとうございます。', 'arigatou gozaimasu', 'Thank you', ['ありがとうございます。']) };
 
-export function createConversation(quest) {
-  const order = Object.keys(quest.steps);
+// `memory` is shared by the talks of one visit, such as what was ordered. `pick` chooses one of the quest's variants.
+export function createConversation(quest, { level = FIRST_LEVEL, memory = {}, pick = (list) => list[0] } = {}) {
+  const order = Object.keys(quest.steps).filter((id) => suits(quest.steps[id], level));
   const done = new Set();
-  let facts = {}, misses = 0, last = quest.opening, held = quest.held ?? null;
+  let facts = { ...(quest.variants && pick(quest.variants)) }, misses = 0, last = null, held = quest.held ?? null, table = quest.table ?? null, going = null;
 
   const talk = {
     get step() { return order.find((s) => !done.has(s)) ?? 'done'; },
     get facts() { return facts; },
+    get opening() { return opening; }, level, memory,
     has: (id) => done.has(id),
   };
+  const opening = last = typeof quest.opening === 'function' ? quest.opening(talk) : quest.opening;
 
   function settle(heard, outcome) {
     const understood = outcome.ok !== false;
@@ -44,6 +52,9 @@ export function createConversation(quest) {
     for (const id of outcome.done ?? []) done.add(id);
     facts = { ...facts, ...outcome.facts };
     if (outcome.held !== undefined) held = outcome.held;
+    if (outcome.table) table = outcome.table;
+    if (outcome.going) going = outcome.going;
+    Object.assign(memory, outcome.memory);
     let reply = outcome.reply;
     if (reply) last = reply = typeof reply === 'function' ? reply() : reply; // `last` is what they repeat when asked
     else reply = ENGLISH.test(heard.replace(/’/g, "'")) ? IN_JAPANESE : CONFUSED[(misses - 1) % CONFUSED.length];
@@ -51,12 +62,16 @@ export function createConversation(quest) {
   }
 
   return {
-    quest,
-    opening: quest.opening,
+    quest, opening,
+    get goal() { const { goal } = quest.steps[talk.step]; return typeof goal === 'function' ? goal(talk) : goal; },
     get step() { return talk.step; },
     get misses() { return misses; },
     get facts() { return facts; },
     get held() { return held; },
+    get table() { return table; },
+    get going() { return going; },
+    steps: order, // the ones for this level
+    level,
     get finished() { return order.filter((s) => done.has(s)); },
     hint: (known = {}) => quest.hint?.(talk, known) ?? quest.steps[talk.step].hint,
 
@@ -91,7 +106,7 @@ export function eachPart(parts, talk, respondTo) {
   let result = null;
   const done = [];
   for (const part of parts) {
-    const outcome = respondTo(part, { step: talk.step, facts: { ...talk.facts, ...result?.facts }, has: (id) => talk.has(id) || done.includes(id) });
+    const outcome = respondTo(part, { ...talk, step: talk.step, facts: { ...talk.facts, ...result?.facts }, memory: { ...talk.memory, ...result?.memory }, has: (id) => talk.has(id) || done.includes(id) });
     if (!outcome) continue;
     if (outcome.ok === false && result) { if (outcome.sure) return outcome; continue; }
     done.push(...(outcome.done ?? []));

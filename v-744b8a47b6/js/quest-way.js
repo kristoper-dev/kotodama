@@ -27,7 +27,7 @@ function respondTo(part, talk) {
   const [place, second] = part.which('place');
   if (part.has('where', 'go') && !talk.has('confirm')) {
     if (place && !second && part.only('place', 'where', 'go', 'ka', 'please')) return { done: ['ask'], facts: { place }, reply: directions(place) };
-    if (part.has('?', 'otherPlace', 'other')) return { ok: false, reply: line('すみません、わかりません。', 'sumimasen, wakarimasen.', 'Sorry, I do not know.', [SAY.unknown]), note: 'They know えき (eki, station), きっさてん (kissaten, café) and コンビニ (konbini, store).' };
+    if (part.has('?', 'otherPlace', 'other', 'food')) return { ok: false, reply: line('すみません、わかりません。', 'sumimasen, wakarimasen.', 'Sorry, I do not know.', [SAY.unknown]), note: 'They know えき (eki, station), きっさてん (kissaten, café) and コンビニ (konbini, store).' };
     return { ok: false, note: 'Say one place first, such as えき (eki, station).' };
   }
   if (!talk.has('ask') && part.has('place') && part.only('place', 'ka')) return { ok: false, note: 'You said the place. Now ask where it is: はどこですか (wa doko desu ka).' };

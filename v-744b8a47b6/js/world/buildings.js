@@ -107,6 +107,16 @@ function shell(kit, w, h, d, depthInside, wall, inside, floor) {
   kit.box(w - 0.4, 2.75, 0.02, 0, 0.05, -depthInside + 0.01, inside.back, { batch: 'glow' });
 }
 
+// The café's sliding door, separate because it moves. Built like the front, around its own middle.
+export function addCafeDoor(kit) {
+  const wood = 0x5c382b;
+  kit.box(1.8, 0.6, 0.06, 0, 0.1, 0, wood);
+  for (const s of [-1, 0, 1]) kit.box(0.1, 2.5, 0.08, s * 0.85, 0.1, 0, wood);
+  for (const y of [1.5, 2.5]) kit.box(1.8, 0.1, 0.07, 0, y, 0, wood);
+  kit.box(0.05, 0.4, 0.12, 0.7, 1.0, 0, 0xd9b35f);
+  kit.box(1.7, 1.9, 0.01, 0, 0.7, 0, 0xfff0d0, { batch: 'glass' });
+}
+
 function addCafe(kit, b, rand) {
   const { width: w, depth: d, height: h } = b;
   const wood = 0x5c382b, dark = 0x3a2521, G = { batch: 'glow' };
@@ -123,10 +133,6 @@ function addCafe(kit, b, rand) {
   }
   kit.box(1.9, 0.16, 0.18, 0, 2.62, -0.06, dark);
   for (const s of [-1, 1]) kit.box(0.14, 2.7, 0.18, s * 0.97, 0, -0.06, dark);
-  kit.box(1.7, 0.6, 0.08, 0, 0.08, -0.1, wood);
-  for (const s of [-1, 0, 1]) kit.box(0.1, 2.5, 0.1, s * 0.8, 0.08, -0.1, wood);
-  kit.box(0.05, 0.5, 0.08, 0.16, 1.0, 0, 0xd9b35f);
-  kit.box(1.7, 1.9, 0.01, 0, 0.7, -0.12, 0xfff0d0, { batch: 'glass' });
   kit.box(2.2, 0.09, 0.55, 0, 0, 0.28, 0x8c8593);
 
   // Inside: counter, shelves of cups, hanging lamps, tables.

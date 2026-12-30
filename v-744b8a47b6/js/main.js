@@ -7,7 +7,7 @@ function showMessage(title, text) {
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message').hidden = false;
-  for (const id of ['talk', 'talk-offer', 'read', 'read-offer']) $(id).hidden = true;
+  for (const id of ['talk', 'talk-offer', 'read', 'read-offer', 'skip']) $(id).hidden = true;
   for (const button of corner) button.hidden = true;
   card.hidden = $('stick').hidden = true;
 }

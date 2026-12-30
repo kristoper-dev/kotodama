@@ -7,6 +7,7 @@ import { createView } from './view.js';
 import { makeHero } from './world/hero.js';
 import { makeThings } from './world/things.js';
 import { buildSolids } from './collision.js';
+import { createVisit } from './visit.js';
 import { createSharpness } from './sharpness.js';
 
 export function startGame({ canvas, stick, onLost }) {
@@ -78,6 +79,9 @@ export function startGame({ canvas, stick, onLost }) {
     onLost();
   });
 
+  const onFrame = (run) => everyFrame.add(run);
+  const visit = createVisit({ player, people: town.people, hero, view, things, renderer, motion, onFrame });
+
   // What later items need: the player's place, the people, and a way to pause walking.
-  return { canvas, player, view, people: town.people, things, signs: town.signs, controls, renderer, scene, camera, motion, onFrame: (run) => everyFrame.add(run) };
+  return { canvas, player, hero, solids, view, people: town.people, things, signs: town.signs, controls, renderer, scene, camera, motion, visit, onFrame };
 }

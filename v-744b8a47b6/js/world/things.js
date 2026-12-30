@@ -1,8 +1,9 @@
-// What changes in the town when a talk works: a cup on the tray, an umbrella to carry, lights that show the way.
+// What changes in the town when a talk works: dishes on the table, an umbrella to carry, lights that show the way.
 // Quests name these in `held`. Each is built the first time it is needed, and lasts until the page is reloaded.
 import * as THREE from '../three.js';
 import { CHARACTERS, STREET } from '../layout.js';
 import { Kit } from './kit.js';
+import { addCafeDoor } from './buildings.js';
 
 const LEFT = 0, RIGHT = 1; // the player's hands
 
@@ -21,9 +22,6 @@ function umbrella(kit, color, dark) {
 
 // `hand` is the player's hand that takes it.
 const THINGS = {
-  tea: { hand: LEFT, build: (kit) => cup(kit, 0x5f8a86, 0x9fbf4a) },
-  water: { hand: LEFT, build: (kit) => cup(kit, 0xcfe6f2, 0x8fd0ee) },
-  coffee: { hand: LEFT, build: (kit) => { cup(kit, 0xf6ead2, 0x4a2a1c); kit.box(0.03, 0.05, 0.015, 0.065, 0.035, 0, 0xf6ead2); } },
   onigiri: { hand: LEFT, build(kit) {
     kit.post(0.035, 0.1, 0.15, 0, 0, 0, 0xfaf7ef, { sides: 3 });
     kit.box(0.08, 0.07, 0.115, 0, -0.005, 0.0, 0x24352b);
@@ -38,8 +36,43 @@ const THINGS = {
   'umbrella-yellow': { hand: RIGHT, build: (kit) => umbrella(kit, 0xf3c234, 0xa87f1c) },
 };
 
-// Where the person holds it out: on her tray, or in his hand.
-const OFFERED = { 'cafe-person': [0, 1.055, -0.42], 'store-person': [0.25, 1.075, -0.36] };
+// Dishes on the café table. `eaten` is what is left after the meal.
+const plate = (kit, r = 0.13) => kit.post(r, r * 0.7, 0.018, 0, 0, 0, 0xfaf6ee, { sides: 16 });
+const DISHES = {
+  water: { build: (kit, eaten) => { kit.post(0.035, 0.03, 0.1, 0, 0, 0, 0xcfe6f2, { sides: 10 }); if (!eaten) kit.post(0.031, 0.031, 0.004, 0, 0.098, 0, 0x8fd0ee, { sides: 10, batch: 'glow' }); } },
+  menu: { build(kit) {
+    for (const s of [-1, 1]) kit.box(0.13, 0.012, 0.2, s * 0.066, 0.01, 0, 0x7a2f2a, { rz: s * 0.12 });
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(0.09, 0.004, 0.012, s * 0.066, 0.026, -0.06 + i * 0.04, 0xf4e6c8, { rz: s * 0.12 });
+  } },
+  curry: { build(kit, eaten) {
+    plate(kit, 0.16);
+    if (eaten) { kit.ball(0.03, 0.05, 0.02, 0.02, 0x8a5a24, { sy: 0.2 }); return; }
+    kit.ball(0.075, -0.05, 0.025, 0, 0xfdfaf0, { sy: 0.6 });
+    kit.ball(0.085, 0.045, 0.02, 0, 0x9a5f22, { sy: 0.35 });
+    for (const [x, z, c] of [[0.06, 0.03, 0xe07b2f], [0.03, -0.035, 0xe8c46a], [0.085, -0.01, 0xe07b2f]]) kit.box(0.025, 0.02, 0.025, x, 0.045, z, c, { ry: x * 20 });
+  } },
+  sandwich: { build(kit, eaten) {
+    plate(kit);
+    if (eaten) { kit.ball(0.01, 0.03, 0.02, 0.02, 0xd9b070); return; }
+    for (const s of [-1, 1]) for (const [i, c] of [0xf3dfb0, 0x7fb35a, 0xe86a5a, 0xf3dfb0].entries()) kit.post(0.062, 0.062, 0.018, s * 0.05, 0.02 + i * 0.019, 0, c, { sides: 3, ry: s * 0.5 });
+  } },
+  cake: { build(kit, eaten) {
+    plate(kit);
+    if (eaten) { kit.ball(0.01, 0.02, 0.02, 0.03, 0xfff3e0); return; }
+    kit.post(0.08, 0.08, 0.04, 0, 0.018, 0, 0xf6dc9a, { sides: 3 });
+    kit.post(0.082, 0.082, 0.035, 0, 0.058, 0, 0xfff6ee, { sides: 3 });
+    kit.ball(0.022, 0, 0.105, 0, 0xd8323a);
+  } },
+  tea: { build: (kit, eaten) => cup(kit, 0x5f8a86, eaten ? 0x4a6f6b : 0x9fbf4a) },
+  coffee: { build: (kit, eaten) => cup(kit, 0xf6ead2, eaten ? 0xe2d3b6 : 0x4a2a1c) },
+};
+// The table where the player sits, and where each dish goes: [x, z] from its middle, in sight of the camera.
+const TABLE = { x: -6.2, y: 0.835, z: 10.5 };
+const SPOTS = { water: [-0.3, 0.16], menu: [-0.14, 0.02], curry: [-0.2, -0.06], sandwich: [0.13, -0.02], cake: [-0.02, -0.28], tea: [-0.14, 0.24], coffee: [0.06, 0.22] };
+const DOOR = { x: -5.24, z: 12, slide: 1.72 }; // it slides behind the window on the left
+
+// Where the person holds it out: in his hand.
+const OFFERED = { 'store-person': [0.25, 1.075, -0.36] };
 
 // Down the middle of the street from the shrine, then across to the place.
 const shrine = CHARACTERS.find((c) => c.place === 'shrine');
@@ -70,6 +103,16 @@ export function makeThings(scene, people, hero) {
   const built = new Map();
   const offered = new Map(); // person's id to the thing they hold out
   let way = null;
+  const table = new THREE.Group();
+  table.position.set(TABLE.x, TABLE.y, TABLE.z);
+  const doorKit = new Kit();
+  addCafeDoor(doorKit);
+  const door = doorKit.build('cafe-door');
+  door.position.set(DOOR.x, 0, DOOR.z);
+  door.rotation.y = Math.PI / 2;
+  door.traverse((part) => { part.castShadow = false; });
+  scene.add(table, door);
+  let slid = 0, laid = '';
 
   function make(name) {
     if (!built.has(name)) {
@@ -104,7 +147,32 @@ export function makeThings(scene, people, hero) {
       people.find((p) => p.name === personId).add(thing);
       offered.set(personId, thing);
     },
+    // What is on the café table: { items, eaten }, or null to clear it.
+    setTable(now) {
+      const wanted = JSON.stringify(now);
+      if (wanted === laid) return;
+      laid = wanted;
+      for (const old of [...table.children]) { old.removeFromParent(); old.traverse((part) => part.geometry?.dispose()); }
+      for (const id of now?.items ?? []) {
+        const kit = new Kit();
+        DISHES[id].build(kit, now.eaten);
+        const dish = kit.build(id);
+        dish.position.set(SPOTS[id][0], 0, SPOTS[id][1]);
+        dish.traverse((part) => { part.castShadow = false; });
+        table.add(dish);
+      }
+    },
+    moveDoor(open, dt) {
+      if (Math.abs(open - slid) < 0.001) return;
+      slid += (open - slid) * (1 - Math.exp(-dt * 8));
+      door.position.z = DOOR.z + slid * DOOR.slide;
+    },
     isOffered: (personId) => offered.has(personId),
+    // The customer takes it, when the player is the staff.
+    handOver(name) {
+      for (const hand of hero.theirHands) hand.clear();
+      if (THINGS[name]) hero.theirHands[THINGS[name].hand].add(make(name));
+    },
     // The player walks away with it.
     give(name) {
       if (!THINGS[name]) return;

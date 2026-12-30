@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. Three people can be talked to in Japanese, by typing, or by voice where the browser allows it: introduce yourself, visit the café, shop, and ask the way.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="v-04c0d28755/style.css">
+<link rel="stylesheet" href="v-744b8a47b6/style.css">
 </head>
 <body>
 <canvas id="view" tabindex="0" role="img" aria-label="A 3D evening street in a small Japanese town, with a café, a convenience store and a shrine at the far end."></canvas>
@@ -77,7 +77,9 @@
     <div><h2 id="talk-title"></h2><ol id="talk-steps" aria-label="Your progress"></ol></div>
     <button id="talk-leave" type="button" class="quiet">Leave</button>
   </header>
+  <div id="talk-roles" role="group" aria-label="Who do you want to be?" hidden></div>
   <div id="talk-choices" hidden></div>
+  <p id="talk-role" hidden></p>
   <div id="talk-main">
   <div id="talk-line" aria-live="polite">
     <p class="jp" lang="ja" id="talk-jp"></p>
@@ -97,6 +99,7 @@
     <button id="talk-rename" type="button" class="quiet" hidden>Fix my name</button>
     <button id="talk-other" type="button" hidden></button>
     <button id="talk-again" type="button" class="quiet" hidden>Practise again</button>
+    <button id="talk-swap" type="button" class="quiet" hidden>Swap roles</button>
   </div>
   <form id="talk-form" autocomplete="off">
     <input id="talk-input" type="text" maxlength="120" aria-label="Type your answer in Japanese or romaji" placeholder="Type Japanese or romaji" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
@@ -130,6 +133,6 @@
   </div>
   <p id="read-mic-note">Speak: your browser may send your voice to its maker to turn it into text.</p>
 </section>
-<script type="module" src="v-04c0d28755/js/main.js"></script>
+<script type="module" src="v-744b8a47b6/js/main.js"></script>
 </body>
 </html>

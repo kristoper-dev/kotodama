@@ -41,7 +41,7 @@ function respondTo(part, talk) {
   }
   if (talk.has('ask')) return null;
   if (part.has('umbrella') && part.only('umbrella')) return { ok: false, note: 'They heard "umbrella". Ask if they have one: add はありますか (wa arimasu ka).' };
-  if (part.has('have', 'please') && part.has('?', 'other', 'onigiri', 'drink', 'bag')) return { ok: false, reply: NO_SUCH_THING, note: 'You asked for something else. An umbrella is かさ (kasa).' };
+  if (part.has('have', 'please') && part.has('?', 'other', 'onigiri', 'food', 'drink', 'bag', 'seat')) return { ok: false, reply: NO_SUCH_THING, note: 'You asked for something else. An umbrella is かさ (kasa).' };
   if (part.has('have')) return { ok: false, note: 'Say what you are looking for first. An umbrella is かさ (kasa).' };
   return null;
 }
