@@ -6,12 +6,19 @@ import { addShrine } from './shrine.js';
 import { addGround, addCrossing, addProps, makeWires } from './props.js';
 import { addSigns } from './signs.js';
 import { addLights } from './lights.js';
-import { makeSky, addDistance, HAZE } from './sky.js';
+import { makeSky, addDistance } from './sky.js';
+import { LOOKS } from '../looks.js';
+import { onLook } from './paint.js';
 import { makePeople } from './people.js';
 import { makeMovingThings } from './moving.js';
 
 export function createTown(scene) {
-  scene.fog = new THREE.Fog(HAZE, 30, 150);
+  scene.fog = new THREE.Fog();
+  onLook((look) => {
+    const { color, near, far } = LOOKS[look].haze;
+    scene.fog.color.setHex(color);
+    Object.assign(scene.fog, { near, far });
+  });
   const kit = new Kit();
   addGround(kit);
   addCrossing(kit);

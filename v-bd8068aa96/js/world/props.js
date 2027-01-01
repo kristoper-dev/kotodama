@@ -2,6 +2,8 @@
 import * as THREE from '../three.js';
 import { STREET, SHRINE, PROPS } from '../layout.js';
 import { seeded } from './kit.js';
+import { keepLines } from './print.js';
+import { onLook, tinted } from './paint.js';
 import { addWritingBoard } from './writing-board.js';
 import { addKanjiStand } from './kanji-stand.js';
 
@@ -15,7 +17,9 @@ export function addGround(kit) {
   kit.box(roadHalfWidth * 2, 0.1, length + 14, 0, -0.1, middle + 7, 0x4d4d62);
   for (const s of [-1, 1]) {
     const x = s * (roadHalfWidth + walk / 2);
-    kit.box(walk, 0.18, length, x, -0.1, middle, 0x77738a);
+    // The print draws lines where things meet, so there the pavement stops at the kerb instead of running under it.
+    kit.box(walk, 0.18, length, x, -0.1, middle, 0x77738a, { look: 'evening' });
+    kit.box(walk - 0.14, 0.18, length, x + s * 0.07, -0.1, middle, 0x77738a, { look: 'print' });
     kit.box(0.14, 0.2, length, s * (roadHalfWidth + 0.07), -0.1, middle, 0x9a96a8);
     kit.box(0.11, 0.012, length, s * (roadHalfWidth - 0.35), 0, middle, 0xb9b6c8);
     for (let z = south - 1.5; z > north; z -= 1.5) kit.box(walk - 0.14, 0.01, 0.03, x + s * 0.07, 0.078, z, 0x625e76);
@@ -140,17 +144,38 @@ const makers = {
     for (let i = 0; i < 3; i++) kit.box(0.05, 0.04, 0.75, p.x - 0.4 + i * 0.36, 0.69, p.z, 0xc9a474);
   },
   pine(kit, p) {
-    kit.post(0.16, 0.3, 2.2, p.x, 0, p.z, 0x5c4038, { sides: 6 });
-    for (let i = 0; i < 4; i++) kit.post(0.12, 1.75 - i * 0.36, 1.7, p.x, 1.6 + i * 1.05, p.z, [0x2f5a50, 0x35645a][i % 2], { sides: 7, ry: i });
+    kit.post(0.16, 0.3, 2.2, p.x, 0, p.z, 0x5c4038, { sides: 6, look: 'evening' });
+    for (let i = 0; i < 4; i++) kit.post(0.12, 1.75 - i * 0.36, 1.7, p.x, 1.6 + i * 1.05, p.z, [0x2f5a50, 0x35645a][i % 2], { sides: 7, ry: i, look: 'evening' });
+    // In the print: a bent trunk with flat clouds of needles, as pines are drawn there.
+    const print = { look: 'print', part: `trunk ${p.x}`, whole: true };
+    kit.at(p.x, 0, p.z, p.z, () => {
+      kit.post(0.2, 0.3, 1.7, 0, 0, 0, 0x5c4038, { ...print, rz: -0.14 });
+      kit.post(0.15, 0.2, 1.7, 0.23, 1.6, 0, 0x5c4038, { ...print, rz: 0.3 });
+      kit.post(0.07, 0.15, 2.3, -0.27, 3.15, 0, 0x5c4038, { ...print, rz: -0.12 });
+      for (const [x, y, z, r] of [
+        [1.3, 2.55, 0.2, 0.95], [0.6, 2.75, 0, 0.8], [-1.5, 3.1, -0.1, 0.95], [-0.8, 3.3, 0.2, 0.85], [0.95, 3.85, -0.3, 0.9], [0.3, 4.05, 0.1, 0.8],
+        [-0.95, 4.5, 0.3, 0.85], [-0.3, 4.75, 0, 0.8], [0.5, 5.25, 0, 0.8], [0, 5.6, 0, 0.75]]) {
+        kit.ball(r, x, y, z, 0x35645a, { look: 'print', detail: 2, sy: 0.42, sz: 0.9 });
+      }
+    });
   },
   cherry(kit, p) {
     const rand = seeded(41);
-    kit.post(0.2, 0.36, 2.4, p.x, 0, p.z, 0x55383c, { sides: 7 });
-    for (let i = 0; i < 4; i++) kit.post(0.07, 0.15, 1.8, p.x, 2.2, p.z, 0x55383c, { sides: 5, ry: i * 1.6, rx: 0.75 });
+    const bark = { part: 'cherry bark', whole: true };
+    kit.post(0.2, 0.36, 2.4, p.x, 0, p.z, 0x55383c, { sides: 7, ...bark });
+    kit.ball(0.22, p.x, 2.38, p.z, 0x55383c, { look: 'print', detail: 3, ...bark });
+    for (let i = 0; i < 4; i++) kit.post(0.07, 0.15, 1.8, p.x, 2.2, p.z, 0x55383c, { sides: 5, ry: i * 1.6, rx: 0.75, ...bark });
     for (let i = 0; i < 13; i++) {
       const a = i * 2.4, r = 0.4 + (i / 13) * 1.75;
-      kit.ball(0.75 + rand() * 0.4, p.x + Math.cos(a) * r, 4.6 - (i / 13) * 1.0 + rand() * 0.5, p.z + Math.sin(a) * r,
-        [0xf2b3c2, 0xe89db4, 0xf7c9d0][i % 3], { sy: 0.75 });
+      const size = 0.75 + rand() * 0.4, [x, y, z] = [p.x + Math.cos(a) * r, 4.6 - (i / 13) * 1.0 + rand() * 0.5, p.z + Math.sin(a) * r];
+      const color = [0xf2b3c2, 0xe89db4, 0xf7c9d0][i % 3];
+      kit.ball(size, x, y, z, color, { sy: 0.75, part: 'blossom', whole: true });
+      // The print breaks the big balls up into tufts of blossom.
+      for (let k = 0; k < 7; k++) {
+        const turn = k * 2.4 + i, up = 1 - (k + 0.5) / 3.5, flat = Math.sqrt(1 - up * up) * size * 0.86;
+        kit.ball(size * (0.3 + (k % 3) * 0.06), x + Math.cos(turn) * flat, y + up * size * 0.62, z + Math.sin(turn) * flat,
+          color, { look: 'print', detail: 1, sy: 0.8, part: 'blossom', whole: true });
+      }
     }
   },
 };
@@ -173,5 +198,9 @@ export function makeWires() {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-  return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: 0x2c2a40 }));
+  const plain = tinted(new THREE.LineBasicMaterial(), 0x2c2a40);
+  const thin = keepLines(tinted(new THREE.LineBasicMaterial({ transparent: true }), 0x2c2a40)); // one fine line in the print, with no outline of its own
+  const wires = new THREE.LineSegments(geometry, plain);
+  onLook((look) => { wires.material = look === 'print' ? thin : plain; });
+  return wires;
 }

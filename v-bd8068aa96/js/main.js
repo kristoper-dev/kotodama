@@ -1,7 +1,7 @@
 // Starts the page: checks that 3D works, loads the game, and runs the start card.
 const $ = (id) => document.getElementById(id);
-const card = $('card'), canvas = $('view'), start = $('start'), help = $('help'), viewButton = $('view-button'), soundButton = $('sound-button');
-const corner = [help, viewButton, soundButton];
+const card = $('card'), canvas = $('view'), start = $('start'), help = $('help'), viewButton = $('view-button'), soundButton = $('sound-button'), lookButton = $('look-button');
+const corner = [help, viewButton, soundButton, lookButton];
 
 function showMessage(title, text) {
   $('message-title').textContent = title;
@@ -26,7 +26,7 @@ async function boot() {
     showMessage('3D is not available here', 'This street needs 3D graphics. Try an up-to-date Chrome, Safari, Edge or Firefox, or another device.');
     return;
   }
-  let game, talk, reading, writing, building, sound, speech, progress, canDo, createTalk, createReading, createWriting, createBuilding, createSpots, SPOTS, createSound, createSpeech, createProgress, createCanDo;
+  let game, talk, reading, writing, building, sound, speech, progress, canDo, createTalk, createReading, createWriting, createBuilding, createSpots, SPOTS, createSound, createSpeech, createProgress, createCanDo, createLookChoice, savedLook;
   const panels = () => [talk, reading, writing, building].filter(Boolean);
   const busy = () => panels().some((panel) => panel.isOpen);
   try {
@@ -41,8 +41,9 @@ async function boot() {
     ({ createSpeech } = await import('./speech.js'));
     ({ createProgress } = await import('./progress.js'));
     ({ createCanDo } = await import('./can-do.js'));
+    ({ createLookChoice, savedLook } = await import('./look-choice.js'));
     game = startGame({
-      canvas, stick: $('stick'),
+      canvas, stick: $('stick'), look: savedLook(),
       onLost: () => {
         for (const panel of panels()) panel.close();
         showMessage('The 3D view stopped', 'Your device paused the graphics. Reload the page to carry on.');
@@ -61,6 +62,9 @@ async function boot() {
     document.body.classList.toggle('walking', !open);
     (open ? start : canvas).focus({ preventScroll: true });
   };
+  const style = createLookChoice({ game, choices: document.querySelectorAll('[data-look-choice]'), corner: lookButton });
+  $('looks').hidden = false;
+  lookButton.addEventListener('click', () => { style.other(); canvas.focus({ preventScroll: true }); });
   progress = createProgress();
   canDo = createCanDo(progress);
   $('can-open').hidden = false;
@@ -110,13 +114,14 @@ async function boot() {
     if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     if (e.code === 'KeyV') switchView();
     if (e.code === 'KeyM') switchSound();
+    if (e.code === 'KeyL') style.other();
   });
   start.focus({ preventScroll: true });
 
   if (debug.has('debug')) {
     window.kotodama = Object.assign(game, { sound, speech }); // for testing in the browser's console
     const { showDebug } = await import('./debug.js');
-    showDebug(game);
+    showDebug(game, debug);
   }
 }
 

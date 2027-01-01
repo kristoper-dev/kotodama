@@ -2,6 +2,8 @@
 import * as THREE from '../three.js';
 import { STREET, SHRINE } from '../layout.js';
 import { Kit } from './kit.js';
+import { tinted } from './paint.js';
+import { keepLines } from './print.js';
 import { addBody, addLeg, addArm, addLimb, makeMouth } from './people.js';
 
 const LOOK = { coat: 0x3f6fb5, hair: 0x2b2030 };
@@ -14,12 +16,12 @@ export function makeHero() {
   const group = new THREE.Group();
   group.name = 'player';
 
-  const body = new Kit();
+  const body = new Kit({ rounded: true });
   addBody(body, LOOK);
   body.box(0.32, 0.4, 0.17, 0, 0.8, 0.25, 0xf2b63c); // backpack
   body.box(0.24, 0.16, 0.05, 0, 0.86, 0.35, 0xd9923a);
   const mine = body.build('player-body');
-  const other = new Kit();
+  const other = new Kit({ rounded: true });
   addBody(other, VISITOR);
   other.post(0.115, 0.15, 0.09, 0, 1.2, 0, 0xe8dcc0, { sides: 9 }); // scarf
   const theirs = other.build('visitor-body'), mouth = makeMouth();
@@ -36,7 +38,7 @@ export function makeHero() {
   group.traverse((part) => { part.castShadow = false; });
   const shadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.34, 20).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x120c24, transparent: true, opacity: 0.4, depthWrite: false }),
+    keepLines(tinted(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), 0x120c24)),
   );
   shadow.position.y = 0.02;
   shadow.renderOrder = 1;

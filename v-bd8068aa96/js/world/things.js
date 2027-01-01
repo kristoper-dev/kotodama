@@ -2,7 +2,8 @@
 // Quests name these in `held`. Each is built the first time it is needed, and lasts until the page is reloaded.
 import * as THREE from '../three.js';
 import { CHARACTERS, STREET } from '../layout.js';
-import { Kit } from './kit.js';
+import { Kit, dressKit } from './kit.js';
+import { tinted } from './paint.js';
 import { addCafeDoor } from './buildings.js';
 
 const LEFT = 0, RIGHT = 1; // the player's hands
@@ -89,7 +90,7 @@ function lights({ x, z }) {
   for (let at = 0; at <= Math.abs(x); at += GAP) spots.push([Math.sign(x) * at, z]);
   const mesh = new THREE.InstancedMesh(
     new THREE.CircleGeometry(0.17, 14).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xffe9a0 }), spots.length);
+    tinted(new THREE.MeshBasicMaterial(), 0xffe9a0), spots.length);
   const place = new THREE.Matrix4();
   spots.forEach(([sx, sz], i) => {
     const onPavement = Math.abs(sx) > STREET.roadHalfWidth;
@@ -122,7 +123,7 @@ export function makeThings(scene, people, hero) {
       thing.traverse((part) => { part.castShadow = false; }); // the town's shadows are drawn once
       built.set(name, thing);
     }
-    return built.get(name).clone();
+    return dressKit(built.get(name).clone());
   }
 
   function showWay(name) {

@@ -50,12 +50,12 @@ function fewer(points) {
 function addStrokes(kit, strokes, { width, depth, z, look: name }) {
   const { body, face, batch = 'matte', faceBatch = 'matte' } = COLORS[name];
   for (const points of strokes.map(fewer)) {
-    for (const [w, d, dz, hex, look] of [[width, depth, 0, body, batch], [width * 0.74, 0.012, depth / 2, face, faceBatch]]) {
+    for (const [w, d, dz, hex, look, part] of [[width, depth, 0, body, batch, 'stroke side'], [width * 0.74, 0.012, depth / 2, face, faceBatch, 'stroke face']]) {
       points.forEach(([x, y], i) => {
-        kit.add(new THREE.CylinderGeometry(w / 2, w / 2, d, 10), hex, x, y, z + dz, { rx: Math.PI / 2, batch: look });
+        kit.add(new THREE.CylinderGeometry(w / 2, w / 2, d, 10), hex, x, y, z + dz, { rx: Math.PI / 2, batch: look, part, whole: true });
         if (!i) return;
         const [px, py] = points[i - 1], length = Math.hypot(x - px, y - py);
-        kit.add(new THREE.BoxGeometry(length, w, d), hex, (x + px) / 2, (y + py) / 2, z + dz, { rz: Math.atan2(y - py, x - px), batch: look });
+        kit.add(new THREE.BoxGeometry(length, w, d), hex, (x + px) / 2, (y + py) / 2, z + dz, { rz: Math.atan2(y - py, x - px), batch: look, part, whole: true });
       });
     }
   }

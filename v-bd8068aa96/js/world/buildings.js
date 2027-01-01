@@ -95,13 +95,13 @@ function addHouse(kit, b, rand) {
 
 // A hollow shop with an open front, so the inside can be seen through the glass.
 function shell(kit, w, h, d, depthInside, wall, inside, floor) {
-  const t = 0.2;
-  kit.box(w, h, d - depthInside, 0, 0, -depthInside - (d - depthInside) / 2, wall);
+  const t = 0.2, P = { part: `shop wall ${w}` };
+  kit.box(w, h, d - depthInside, 0, 0, -depthInside - (d - depthInside) / 2, wall, P);
   for (const s of [-1, 1]) {
-    kit.box(t, h, depthInside, s * (w / 2 - t / 2), 0, -depthInside / 2, wall);
+    kit.box(t, h, depthInside, s * (w / 2 - t / 2), 0, -depthInside / 2, wall, P);
     kit.box(0.02, 2.8, depthInside, s * (w / 2 - t - 0.01), 0.05, -depthInside / 2, inside.side, { batch: 'glow' });
   }
-  kit.box(w, h - 2.8, depthInside, 0, 2.8, -depthInside / 2, wall);
+  kit.box(w, h - 2.8, depthInside, 0, 2.8, -depthInside / 2, wall, P);
   kit.box(w - 0.4, 0.02, depthInside, 0, 2.77, -depthInside / 2, inside.ceiling, { batch: 'glow' });
   kit.box(w - 0.4, 0.05, depthInside, 0, 0.05, -depthInside / 2, floor, { batch: 'glow' });
   kit.box(w - 0.4, 2.75, 0.02, 0, 0.05, -depthInside + 0.01, inside.back, { batch: 'glow' });

@@ -7,6 +7,9 @@ export function createSharpness(renderer) {
   let ratio = best, frames = 0, total = 0;
   renderer.setPixelRatio(ratio);
   return {
+    get ratio() { return ratio; },
+    // Sharp again, and measure from here. For when something else is drawn.
+    reset() { ratio = best; frames = total = 0; renderer.setPixelRatio(ratio); },
     frame(seconds) {
       if (seconds > 0.25) return; // the page was hidden or loading, not slow
       total += seconds;
