@@ -26,7 +26,13 @@ function addGate(kit) {
   // Twisted rope with paper streamers.
   for (let i = 0; i < 12; i++) {
     const t = i / 11 - 0.5;
-    kit.box(0.5, 0.15, 0.15, t * 4.7, 3.22 + t * t * 1.4, z + 0.2, 0xd9c48f, { rz: t * 0.55 });
+    kit.box(0.5, 0.15, 0.15, t * 4.7, 3.22 + t * t * 1.4, z + 0.2, 0xd9c48f, { rz: t * 0.55, look: 'evening' });
+  }
+  // In the print: one round rope, thickest in the middle, with a line where each turn of straw shows.
+  const sag = (t) => [t * 4.7, 3.24 + t * t * 1.4], turns = 46;
+  for (let i = 0; i < turns; i++) {
+    const t = (i + 0.5) / turns - 0.5, [x, y] = sag(t), thick = 0.11 - Math.abs(t) * 0.1;
+    kit.ball(thick, x, y, z + 0.2, 0xd9c48f, { look: 'print', detail: 2, sx: 0.8, sy: 1.05, rz: -0.55 });
   }
   for (const x of [-1.7, -0.8, 0.8, 1.7]) {
     for (let i = 0; i < 3; i++) kit.box(0.17, 0.2, 0.02, x + (i % 2 ? 0.06 : -0.03), 3.02 - i * 0.17, z + 0.22, 0xf5f1ea);

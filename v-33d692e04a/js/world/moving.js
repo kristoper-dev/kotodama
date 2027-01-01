@@ -19,6 +19,7 @@ export function makeMovingThings() {
   const plain = new THREE.MeshBasicMaterial(), ribbed = new THREE.MeshBasicMaterial({ map: paperRibs() });
   const body = new THREE.SphereGeometry(0.21, 9, 7).scale(1, 1.25, 1).translate(0, -0.36, 0);
   const cap = new THREE.CylinderGeometry(0.1, 0.1, 0.58, 8).translate(0, -0.36, 0);
+  const roundBody = new THREE.SphereGeometry(0.21, 20, 14).scale(1, 1.25, 1).translate(0, -0.36, 0), roundCap = new THREE.CylinderGeometry(0.1, 0.1, 0.58, 16).translate(0, -0.36, 0);
   const lanterns = new THREE.InstancedMesh(body, plain, count);
   const caps = new THREE.InstancedMesh(cap, tinted(new THREE.MeshBasicMaterial(), 0x3a2530), count);
   const spots = [], cord = [], colors = [];
@@ -33,6 +34,8 @@ export function makeMovingThings() {
   const color = new THREE.Color();
   onLook((look) => {
     lanterns.material = look === 'print' ? ribbed : plain;
+    lanterns.geometry = look === 'print' ? roundBody : body;
+    caps.geometry = look === 'print' ? roundCap : cap;
     colors.forEach((hex, i) => lanterns.setColorAt(i, color.setHex(paint(hex))));
     lanterns.instanceColor.needsUpdate = true;
   });

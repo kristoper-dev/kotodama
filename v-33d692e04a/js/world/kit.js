@@ -12,12 +12,12 @@ import { printMaterials } from './print.js';
 
 const color = new THREE.Color();
 const ROW_OF_TILES = 0x5d526e; // named, like every colour, by its evening value
-const ROUND_FROM = 0.14; // metres. Bigger balls are drawn rounder in the print, where only their outline shows
+const ROUND_FROM = 0.05; // metres. Bigger balls and posts are drawn rounder in the print, where only their outline shows
 
 export class Kit {
-  // `rounded` gives posts more sides in the print, for people, whose outline is seen up close.
-  constructor({ rounded = false } = {}) {
-    this.rounded = rounded;
+  // `close` makes round things rounder still in the print, for people, who are seen up close.
+  constructor({ close = false } = {}) {
+    this.close = close;
     this.batches = { matte: [], glow: [], glass: [] };
     this.stack = [new THREE.Matrix4()];
     this.count = 0;
@@ -31,13 +31,15 @@ export class Kit {
     this.stack.pop();
   }
 
-  add(geometry, hex, x, y, z, { rx = 0, ry = 0, rz = 0, batch = 'matte', look = null, part = null, whole = false } = {}) {
+  add(geometry, hex, x, y, z, { rx = 0, ry = 0, rz = 0, batch = 'matte', look = null, part = null, whole = false, fadeFrom = null } = {}) {
     const flat = geometry.index ? geometry.toNonIndexed() : geometry;
     if (!flat.attributes.normal) flat.computeVertexNormals();
     const marks = lineNumbers(geometry.type, flat.attributes.normal.array, part ?? ++this.count, whole);
     const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
     flat.applyMatrix4(this.stack.at(-1).clone().multiply(local));
-    this.batches[batch].push({ positions: flat.attributes.position.array, normals: flat.attributes.normal.array, marks, hex, look });
+    const positions = flat.attributes.position.array, normals = flat.attributes.normal.array;
+    if (fadeFrom) fadeTogether(positions, normals, fadeFrom);
+    this.batches[batch].push({ positions, normals, marks, hex, look });
   }
 
   box(w, h, d, x, y, z, hex, options) {
@@ -46,23 +48,32 @@ export class Kit {
 
   // A cylinder, cone (rTop = 0) or post, with few sides for the low-poly look.
   post(rTop, rBottom, h, x, y, z, hex, options = {}) {
-    if (this.rounded && !options.look && Math.max(rTop, rBottom) >= 0.05) {
+    const wide = Math.max(rTop, rBottom);
+    if (!options.faceted && !options.look && wide >= ROUND_FROM && (options.sides ?? 8) > 4) {
       this.post(rTop, rBottom, h, x, y, z, hex, { ...options, look: 'evening' });
-      this.post(rTop, rBottom, h, x, y, z, hex, { ...options, look: 'print', sides: 16 });
+      this.post(rTop, rBottom, h, x, y, z, hex, { ...options, look: 'print', sides: this.close || wide > 0.3 ? 20 : 12 });
       return;
     }
     this.add(new THREE.CylinderGeometry(rTop, rBottom, h, options.sides ?? 8).translate(0, h / 2, 0), hex, x, y, z, options);
   }
 
   ball(r, x, y, z, hex, options = {}) {
-    if (!options.look && r >= ROUND_FROM && (options.detail ?? 1) < 2) {
+    if (!options.look && r >= ROUND_FROM && (options.detail ?? 1) < (this.close ? 3 : 2)) {
       this.ball(r, x, y, z, hex, { ...options, look: 'evening' });
-      this.ball(r, x, y, z, hex, { ...options, look: 'print', detail: r < 0.6 ? 2 : 3 });
+      this.ball(r, x, y, z, hex, { ...options, look: 'print', detail: this.close ? (r > 0.1 ? 7 : 3) : r < 0.14 ? 1 : r < 0.6 ? 2 : 3 });
       return;
     }
     const g = new THREE.IcosahedronGeometry(r, options.detail ?? 1);
     g.scale(options.sx ?? 1, options.sy ?? 1, options.sz ?? 1);
     this.add(g, hex, x, y, z, options);
+  }
+
+  // A box with soft, full corners, like a cushion. Print only: the evening look keeps its plain boxes.
+  soft(w, h, d, x, y, z, hex, options = {}) {
+    const g = new THREE.SphereGeometry(1, 20, 14), { position } = g.attributes, squarer = (v) => Math.sign(v) * Math.abs(v) ** 0.42;
+    for (let i = 0; i < position.count; i++) position.setXYZ(i, squarer(position.getX(i)) * w / 2, squarer(position.getY(i)) * h / 2 + h / 2, squarer(position.getZ(i)) * d / 2);
+    g.computeVertexNormals();
+    this.add(g, hex, x, y, z, { look: 'print', whole: true, ...options });
   }
 
   // A pitched roof. The ridge runs along x.
@@ -131,6 +142,14 @@ export class Kit {
       group.add(mesh);
     }
     return dressKit(group);
+  }
+}
+
+// Lights many shapes as if they were one big round thing, so a tree gets one fade and not one for each ball.
+function fadeTogether(positions, normals, [x, y, z]) {
+  for (let i = 0; i < positions.length; i += 3) {
+    const way = [positions[i] - x, positions[i + 1] - y, positions[i + 2] - z], length = Math.hypot(...way) || 1;
+    for (let k = 0; k < 3; k++) normals[i + k] = way[k] / length;
   }
 }
 

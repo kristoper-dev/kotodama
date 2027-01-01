@@ -6,8 +6,8 @@ import { keepLines } from './print.js';
 
 const FONTS = {
   evening: '"Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif',
-  // Closer to the brush, and the letter shapes that school books use.
-  print: '"YuKyokasho", "Klee", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif',
+  // Brush-like letters, the same as in the panels (--font in style.css).
+  print: '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", serif',
 };
 
 // `draw(ctx, width, height, write)` paints the sign. Sizes are in metres.

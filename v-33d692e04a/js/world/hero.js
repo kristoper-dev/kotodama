@@ -16,12 +16,14 @@ export function makeHero() {
   const group = new THREE.Group();
   group.name = 'player';
 
-  const body = new Kit({ rounded: true });
+  const body = new Kit({ close: true });
   addBody(body, LOOK);
-  body.box(0.32, 0.4, 0.17, 0, 0.8, 0.25, 0xf2b63c); // backpack
-  body.box(0.24, 0.16, 0.05, 0, 0.86, 0.35, 0xd9923a);
+  body.box(0.32, 0.4, 0.17, 0, 0.8, 0.25, 0xf2b63c, { look: 'evening' }); // backpack
+  body.box(0.24, 0.16, 0.05, 0, 0.86, 0.35, 0xd9923a, { look: 'evening' });
+  body.soft(0.33, 0.41, 0.19, 0, 0.79, 0.255, 0xf2b63c);
+  body.soft(0.24, 0.16, 0.06, 0, 0.84, 0.34, 0xd9923a);
   const mine = body.build('player-body');
-  const other = new Kit({ rounded: true });
+  const other = new Kit({ close: true });
   addBody(other, VISITOR);
   other.post(0.115, 0.15, 0.09, 0, 1.2, 0, 0xe8dcc0, { sides: 9 }); // scarf
   const theirs = other.build('visitor-body'), mouth = makeMouth();

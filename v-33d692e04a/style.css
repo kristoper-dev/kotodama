@@ -2,16 +2,18 @@
 :root { color-scheme: dark; --ink: #fff4e2; --soft: #d9cbe0; --panel: rgba(38, 32, 62, 0.86); --lamp: #ffc677; --dark: #33233b;
   --accent: var(--lamp); --field: var(--ink); --typed: var(--dark); --hint: #756379; --wash: rgba(255, 244, 226, 0.1); --quiet: rgba(255, 244, 226, 0.14); --chosen: var(--ink); --on-chosen: var(--dark); --ring: #fff; --focus: var(--lamp);
   --recording: #b5342c; --stick: rgba(255, 244, 226, 0.45); --stick-fill: rgba(38, 32, 62, 0.28); --knob: rgba(255, 244, 226, 0.7);
-  --sheet: #fff4e2; --sheet-line: #dcc9ae; --sheet-guide: #e2d0b6; --sheet-ink: #33233b; --pen: #dd8a2e; }
+  --sheet: #fff4e2; --sheet-line: #dcc9ae; --sheet-guide: #e2d0b6; --sheet-ink: #33233b; --pen: #dd8a2e;
+  --font: ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif; }
 /* Ink on washi paper. Dark blue buttons, and seal red for what matters now. */
 :root[data-look="print"] { color-scheme: light; --ink: #10182f; --soft: #2b344e; --panel: #f6edd8; --lamp: #25406b; --dark: #fdf6e6;
-  --accent: #691a10; --field: #fffaf0; --typed: #17223f; --hint: #5f6273; --wash: rgba(37, 64, 107, 0.09); --quiet: rgba(37, 64, 107, 0.13); --chosen: #162848; --on-chosen: #fdf6e6; --ring: #17223f; --focus: #7c2316;
+  --accent: #691a10; --field: #fffaf0; --typed: #17223f; --hint: #5f6273; --wash: #ecdfc2; --quiet: #fbf5e6; --chosen: #162848; --on-chosen: #fdf6e6; --ring: #17223f; --focus: #7c2316;
   --recording: #9c2f22; --stick: rgba(246, 237, 216, 0.75); --stick-fill: rgba(37, 64, 107, 0.25); --knob: rgba(246, 237, 216, 0.85);
-  --sheet: #fffaf0; --sheet-line: #d5c6a8; --sheet-guide: #dccdb0; --sheet-ink: #17223f; --pen: #c4602c; }
+  --sheet: #fffaf0; --sheet-line: #d5c6a8; --sheet-guide: #dccdb0; --sheet-ink: #17223f; --pen: #c4602c;
+  --font: "Iowan Old Style", Palatino, "Palatino Linotype", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", Georgia, serif; --edge: rgba(37, 64, 107, 0.6); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #2b2b58; overscroll-behavior: none; }
-body { color: var(--ink); font: 16px/1.5 ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { color: var(--ink); font: 16px/1.5 var(--font); -webkit-text-size-adjust: 100%; }
 
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .walking #view { cursor: grab; }
@@ -34,12 +36,20 @@ button:disabled { opacity: 0.6; cursor: default; }
 #view-button { position: fixed; top: max(14px, env(safe-area-inset-top)); right: calc(max(14px, env(safe-area-inset-right)) + 54px); height: 44px; padding: 0 16px; border-radius: 22px; color: var(--ink); background: var(--panel); }
 
 #look-button { position: fixed; top: calc(max(14px, env(safe-area-inset-top)) + 54px); right: max(14px, env(safe-area-inset-right)); height: 44px; padding: 0 16px; border-radius: 22px; color: var(--ink); background: var(--panel); }
-/* Paper and ink: a thin printed border, squarer corners, and the title in a brush-like letter. */
-[data-look="print"] .panel { border: 1px solid #25406b; border-radius: 6px; box-shadow: inset 0 0 0 4px rgba(246, 237, 216, 1), inset 0 0 0 5px rgba(37, 64, 107, 0.35); }
-[data-look="print"] .panel button, [data-look="print"] .panel input, [data-look="print"] #write-pad { border-radius: 5px; }
-[data-look="print"] h1 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif; letter-spacing: 0.01em; }
-[data-look="print"] :is(#help, #view-button, #sound-button, #look-button, #skip) { box-shadow: inset 0 0 0 1px rgba(37, 64, 107, 0.55); }
-[data-look="print"] :is(.panel input, #write-pad) { box-shadow: inset 0 0 0 1px rgba(37, 64, 107, 0.45); }
+/* Paper and ink. One set of rules for everything: brush-like letters, small square corners, a fine ink line, no grey and no shine. */
+[data-look="print"] .panel { border: 1px solid #25406b; border-radius: 4px; box-shadow: inset 0 0 0 4px #f6edd8, inset 0 0 0 5px rgba(37, 64, 107, 0.35); }
+[data-look="print"] .panel:focus-visible { outline: 2px solid #25406b; outline-offset: 2px; }
+[data-look="print"] :is(button, input, .tile, #write-pad, #looks, #talk-roles, #talk-menu, #talk-hint, #can-ask) { border-radius: 4px; }
+[data-look="print"] :is(.quiet, .tile, input, #write-pad, #looks, #talk-roles, #help, #view-button, #sound-button, #look-button, #skip) { box-shadow: inset 0 0 0 1px var(--edge); }
+[data-look="print"] .letters button.written { box-shadow: inset 0 0 0 2px var(--accent); }
+[data-look="print"] :is(#talk-offer, #spot-offer, #read-offer) { border: 1px solid #f6edd8; box-shadow: 0 0 0 1px #25406b; }
+[data-look="print"] h1 { letter-spacing: 0.01em; }
+/* Brush-like letters have thin strokes, so Japanese is set heavier and a little larger. */
+[data-look="print"] :is([lang="ja"], .jp) { font-weight: 600; }
+[data-look="print"] .sheet #talk-jp { font-size: 1.4rem; }
+[data-look="print"] :is(.sheet .romaji, .sheet .english, #talk-steps) { font-size: 1rem; }
+[data-look="print"] :is(.small, #can #can-note, .detail, #talk-mic-note, #read-mic-note, #build-mic-note) { font-size: 0.9rem !important; }
+[data-look="print"] .small [lang="ja"] { font-weight: 400; }
 [data-look="print"] kbd { opacity: 0.85; }
 
 #stick { position: fixed; left: 86px; bottom: calc(40px + env(safe-area-inset-bottom)); width: 112px; height: 112px; margin-left: -56px; border-radius: 50%; border: 2px solid var(--stick); background: var(--stick-fill); pointer-events: none; display: none; }

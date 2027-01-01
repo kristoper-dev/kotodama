@@ -105,7 +105,8 @@ const makers = {
   bicycle(kit, p) {
     kit.at(p.x, 0.08, p.z, Math.PI / 2, () => {
       for (const s of [-1, 1]) {
-        kit.add(new THREE.TorusGeometry(0.31, 0.025, 5, 14), 0x25232e, s * 0.52, 0.33, 0);
+        kit.add(new THREE.TorusGeometry(0.31, 0.025, 5, 14), 0x25232e, s * 0.52, 0.33, 0, { look: 'evening' });
+        kit.add(new THREE.TorusGeometry(0.31, 0.022, 6, 32), 0x25232e, s * 0.52, 0.33, 0, { look: 'print' });
         kit.box(0.6, 0.012, 0.012, s * 0.52, 0.33, 0, 0xb4b7c6);
         kit.box(0.012, 0.6, 0.012, s * 0.52, 0.03, 0, 0xb4b7c6);
       }
@@ -119,16 +120,16 @@ const makers = {
     });
   },
   stoneLantern(kit, p) {
-    const stone = 0x918da0;
-    kit.post(0.36, 0.42, 0.28, p.x, 0, p.z, stone, { sides: 6 });
-    kit.post(0.15, 0.18, 0.95, p.x, 0.28, p.z, stone, { sides: 6 });
-    kit.post(0.36, 0.24, 0.18, p.x, 1.23, p.z, stone, { sides: 6 });
+    const stone = 0x918da0, six = { sides: 6, faceted: true }; // stone lanterns really have six sides
+    kit.post(0.36, 0.42, 0.28, p.x, 0, p.z, stone, six);
+    kit.post(0.15, 0.18, 0.95, p.x, 0.28, p.z, stone, six);
+    kit.post(0.36, 0.24, 0.18, p.x, 1.23, p.z, stone, six);
     kit.post(0.23, 0.23, 0.34, p.x, 1.41, p.z, 0xffcb7a, { ...G, sides: 6 });
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       kit.box(0.07, 0.34, 0.07, p.x + Math.sin(a) * 0.23, 1.41, p.z + Math.cos(a) * 0.23, stone, { ry: a });
     }
-    kit.post(0.1, 0.52, 0.32, p.x, 1.75, p.z, 0x6d6a80, { sides: 6 });
+    kit.post(0.1, 0.52, 0.32, p.x, 1.75, p.z, 0x6d6a80, six);
     kit.ball(0.1, p.x, 2.12, p.z, 0x6d6a80, { sy: 1.3 });
   },
   offeringBox(kit, p) {
@@ -161,20 +162,37 @@ const makers = {
   },
   cherry(kit, p) {
     const rand = seeded(41);
-    const bark = { part: 'cherry bark', whole: true };
-    kit.post(0.2, 0.36, 2.4, p.x, 0, p.z, 0x55383c, { sides: 7, ...bark });
-    kit.ball(0.22, p.x, 2.38, p.z, 0x55383c, { look: 'print', detail: 3, ...bark });
-    for (let i = 0; i < 4; i++) kit.post(0.07, 0.15, 1.8, p.x, 2.2, p.z, 0x55383c, { sides: 5, ry: i * 1.6, rx: 0.75, ...bark });
+    const bark = (x, y, z, rTop, rBottom, h, options) => kit.post(rTop, rBottom, h, p.x + x, y, p.z + z, 0x55383c, options);
+    bark(0, 0, 0, 0.2, 0.36, 2.4, { sides: 7, look: 'evening' });
+    for (let i = 0; i < 4; i++) bark(0, 2.2, 0, 0.07, 0.15, 1.8, { sides: 5, ry: i * 1.6, rx: 0.75, look: 'evening' });
+    // In the print: an old bent trunk that forks.
+    const limb = (from, to, r0, r1) => {
+      const way = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)), length = way.length();
+      const turn = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize()));
+      const print = { look: 'print', part: 'cherry bark', whole: true };
+      bark(...from, r1, r0, length, { ...print, sides: 14, rx: turn.x, ry: turn.y, rz: turn.z });
+      kit.ball(r1, p.x + to[0], to[1], p.z + to[2], 0x55383c, { ...print, detail: 2 });
+    };
+    limb([0, 0, 0], [0.1, 0.35, 0], 0.46, 0.33);
+    limb([0.1, 0.35, 0], [-0.06, 1.25, 0.06], 0.33, 0.27);
+    limb([-0.06, 1.25, 0.06], [0.2, 2.1, 0], 0.27, 0.22);
+    for (const [fork, tip] of [[[1.0, 2.9, 0.35], [1.75, 3.8, 0.5]], [[-0.6, 2.85, 0.45], [-1.5, 3.7, 0.9]], [[0.25, 3.1, -0.6], [0.2, 4.2, -1.3]]]) {
+      limb([0.2, 2.1, 0], fork, 0.19, 0.13);
+      limb(fork, tip, 0.13, 0.06);
+    }
+    const together = [p.x, 3.3, p.z]; // one fade over the whole crown
     for (let i = 0; i < 13; i++) {
       const a = i * 2.4, r = 0.4 + (i / 13) * 1.75;
       const size = 0.75 + rand() * 0.4, [x, y, z] = [p.x + Math.cos(a) * r, 4.6 - (i / 13) * 1.0 + rand() * 0.5, p.z + Math.sin(a) * r];
       const color = [0xf2b3c2, 0xe89db4, 0xf7c9d0][i % 3];
-      kit.ball(size, x, y, z, color, { sy: 0.75, part: 'blossom', whole: true });
-      // The print breaks the big balls up into tufts of blossom.
-      for (let k = 0; k < 7; k++) {
-        const turn = k * 2.4 + i, up = 1 - (k + 0.5) / 3.5, flat = Math.sqrt(1 - up * up) * size * 0.86;
-        kit.ball(size * (0.3 + (k % 3) * 0.06), x + Math.cos(turn) * flat, y + up * size * 0.62, z + Math.sin(turn) * flat,
-          color, { look: 'print', detail: 1, sy: 0.8, part: 'blossom', whole: true });
+      kit.ball(size, x, y, z, color, { sy: 0.75, look: 'evening' });
+      // The print draws each ball as a cloud of blossom with a scalloped edge.
+      const cloud = { look: 'print', part: `cloud ${i * 7}`, whole: true, fadeFrom: together };
+      const pale = i % 3 === 1 ? 0xe89db4 : 0xf2b3c2;
+      kit.ball(size * 0.86, x, y, z, pale, { ...cloud, detail: 2, sy: 0.72 });
+      for (let k = 0; k < 11; k++) {
+        const turn = k * 2.4 + i, up = 1 - (k + 0.5) / 5.5, flat = Math.sqrt(1 - up * up) * size * 0.78;
+        kit.ball(size * (0.24 + (k % 3) * 0.05), x + Math.cos(turn) * flat, y + up * size * 0.56, z + Math.sin(turn) * flat, pale, { ...cloud, detail: 1 });
       }
     }
   },

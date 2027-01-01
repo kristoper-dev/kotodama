@@ -17,9 +17,10 @@ const LOOKS = {
     addBody(kit, { coat, hair: HAIR, apron: 0xe9dcc0, longHair: true });
     kit.post(0.23, 0.29, 0.36, 0, 0.5, 0, 0x5a2f2a, { sides: 9 }); // skirt
     kit.post(0.15, 0.216, 0.13, 0, 1.665, 0.03, scarf, { sides: 10, look: 'evening' });
-    kit.ball(0.212, 0, 1.6, 0.062, scarf, { look: 'print', detail: 3, sy: 0.92, part: 'scarf', whole: true }); // tied close around the head
+    kit.ball(0.212, 0, 1.6, 0.062, scarf, { look: 'print', detail: 7, sy: 0.92, part: 'scarf', whole: true }); // tied close around the head
     for (const s of [-1, 1]) kit.box(0.11, 0.07, 0.05, s * 0.06, 1.6, 0.25, scarf, { rz: s * 0.5 });
-    kit.post(0.24, 0.22, 0.025, 0, 1.03, -0.42, 0xb9bfca, { sides: 14 });
+    kit.post(0.24, 0.22, 0.025, 0, 1.03, -0.42, 0xb9bfca, { sides: 14, look: 'evening' });
+    kit.post(0.24, 0.22, 0.025, 0, 1.03, -0.42, 0xb9bfca, { sides: 32, look: 'print' });
   },
   // Short hair under a cap, a striped uniform with a name badge, one hand held out.
   'store-person'(kit) {
@@ -32,7 +33,8 @@ const LOOKS = {
     kit.post(0.211, 0.218, 0.05, 0, 0.78, 0, WHITE, { sides: 9 });
     kit.box(0.09, 0.05, 0.02, -0.08, 1.13, -0.175, WHITE, { rx: 0.08 });
     kit.post(0.14, 0.212, 0.14, 0, 1.62, 0.02, cap, { sides: 10 });
-    kit.box(0.25, 0.025, 0.17, 0, 1.63, -0.24, stripe, { rx: 0.12 });
+    kit.box(0.25, 0.025, 0.17, 0, 1.63, -0.24, stripe, { rx: 0.12, look: 'evening' });
+    kit.ball(0.15, 0, 1.632, -0.175, cap, { look: 'print', detail: 5, sy: 0.09, sz: 0.95, rx: 0.12, whole: true }); // the peak of the cap
   },
   // A shrine helper: white robe with wide sleeves, long red skirt, tied-back hair, and a broom.
   'shrine-person'(kit) {
@@ -40,12 +42,17 @@ const LOOKS = {
     for (const s of [-1, 1]) kit.box(0.12, 0.06, 0.24, s * 0.09, 0, -0.05, WHITE);
     addArm(kit, -1, WHITE);
     addArmForward(kit, 1, WHITE);
-    kit.box(0.09, 0.34, 0.2, -0.28, 0.8, 0, WHITE, { rz: -0.13 }); // sleeves
-    kit.box(0.09, 0.26, 0.24, 0.25, 0.79, -0.13, WHITE);
+    kit.box(0.09, 0.34, 0.2, -0.28, 0.8, 0, WHITE, { rz: -0.13, look: 'evening' }); // sleeves
+    kit.box(0.09, 0.26, 0.24, 0.25, 0.79, -0.13, WHITE, { look: 'evening' });
+    const sleeve = { part: 'sleeve' };
+    kit.soft(0.12, 0.36, 0.21, -0.27, 0.79, -0.01, WHITE, { rz: -0.1, ...sleeve });
+    kit.soft(0.12, 0.3, 0.24, 0.25, 0.78, -0.15, WHITE, sleeve);
     addBody(kit, { coat: WHITE, hair: HAIR });
     kit.post(0.215, 0.31, 0.84, 0, 0.05, 0, red, { sides: 10 });
     kit.box(0.15, 0.06, 0.03, 0, 0.83, -0.22, red); // the bow at the waist
-    for (const s of [-1, 1]) kit.box(0.035, 0.3, 0.02, s * 0.05, 1.03, -0.178, red, { rz: s * 0.3, rx: 0.05 }); // collar
+    for (const s of [-1, 1]) kit.box(0.035, 0.3, 0.02, s * 0.05, 1.03, -0.178, red, { rz: s * 0.3, rx: 0.05, look: 'evening' }); // collar
+    // In the print the collar meets in a point, as a robe does.
+    for (const s of [-1, 1]) kit.box(0.032, 0.27, 0.014, s * 0.008, 1.045, -0.199, red, { rz: -s * 0.3, rx: 0.09, look: 'print', part: 'collar', whole: true });
     kit.box(0.17, 0.62, 0.08, 0, 0.86, 0.215, HAIR);
     kit.box(0.2, 0.07, 0.1, 0, 1.3, 0.215, WHITE); // paper hair tie
     kit.post(0.017, 0.017, 1.25, 0.25, 0.32, -0.36, 0xc9a474, { sides: 6 });
@@ -60,7 +67,7 @@ const HIP = 0.72;
 
 // A limb built around the joint it swings from.
 export function addLimb(group, name, x, y, build) {
-  const kit = new Kit({ rounded: true });
+  const kit = new Kit({ close: true });
   kit.at(-x, -y, 0, 0, () => build(kit));
   const part = kit.build(name);
   part.position.set(x, y, 0);
@@ -70,7 +77,7 @@ export function addLimb(group, name, x, y, build) {
 
 export function makePeople() {
   return CHARACTERS.map((c) => {
-    const kit = new Kit({ rounded: true });
+    const kit = new Kit({ close: true });
     LOOKS[c.id](kit);
     const person = kit.build(c.id);
     person.position.set(c.x, c.place === 'shrine' ? 0 : 0.08, c.z);
@@ -92,8 +99,10 @@ export function makeMouth() {
 }
 
 export function addLeg(kit, s) {
-  kit.post(0.075, 0.07, 0.7, s * 0.1, 0.04, 0, 0x3a3850, { sides: 7 });
-  kit.box(0.13, 0.08, 0.25, s * 0.1, 0, -0.04, 0x2b2733);
+  kit.post(0.075, 0.07, 0.7, s * 0.1, 0.04, 0, 0x3a3850, { sides: 7, look: 'evening' });
+  kit.box(0.13, 0.08, 0.25, s * 0.1, 0, -0.04, 0x2b2733, { look: 'evening' });
+  kit.post(0.096, 0.08, 0.68, s * 0.098, 0.06, 0, 0x3a3850, { sides: 20, look: 'print' }); // fuller, like trousers
+  kit.soft(0.14, 0.09, 0.27, s * 0.1, 0, -0.045, 0x2b2733);
 }
 
 export function addArm(kit, s, coat) {
@@ -129,12 +138,12 @@ export function addBody(kit, { coat, hair, apron, longHair }) {
   kit.post(0.06, 0.07, 0.1, 0, 1.28, 0, SKIN, { sides: 7 });
   kit.ball(HEAD.r, 0, HEAD.y, 0, SKIN, { detail: 2, sy: HEAD.tall, part: 'face', whole: true });
   kit.ball(0.2, 0, 1.57, 0.055, hair, { detail: 2, part: 'hair', whole: true });
-  kit.ball(0.192, 0, 1.49, 0.03, hair, { look: 'print', detail: 3, part: 'hair', whole: true }); // covers the back of the head
+  kit.ball(0.192, 0, 1.49, 0.03, hair, { look: 'print', detail: 7, part: 'hair', whole: true }); // covers the back of the head
   kit.box(0.27, 0.07, 0.08, 0, 1.6, -0.145, hair, { rx: 0.25, look: 'evening' });
   if (longHair) {
     kit.box(0.3, 0.42, 0.1, 0, 1.14, 0.17, hair, { look: 'evening' });
     for (const s of [-1, 1]) kit.box(0.06, 0.34, 0.13, s * 0.185, 1.24, 0.03, hair, { look: 'evening' });
-    const long = { look: 'print', detail: 3, part: 'hair', whole: true };
+    const long = { look: 'print', detail: 7, part: 'hair', whole: true };
     kit.ball(0.2, 0, 1.33, 0.11, hair, { ...long, sx: 0.92, sy: 1.35, sz: 0.55 });
     for (const s of [-1, 1]) kit.ball(0.16, s * 0.172, 1.42, 0.0, hair, { ...long, sx: 0.24, sz: 0.5 });
   }

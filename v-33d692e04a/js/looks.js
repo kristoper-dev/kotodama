@@ -4,7 +4,7 @@
 //   evening  the first look of the game ("old")
 //   print    a calm Japanese woodblock print, after the evening landscapes of shin-hanga ("new")
 
-export const DEFAULT_LOOK = 'evening';
+export const DEFAULT_LOOK = 'print';
 
 // The inks. The 3D models name a colour by its value in the evening look, listed on the right.
 // The print uses few inks, as a printer would, so several evening colours share one.
