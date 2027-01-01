@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. Three people can be talked to in Japanese, by typing, or by voice where the browser allows it: introduce yourself, visit the café, shop, and ask the way. There are also ten hiragana to trace and three kanji to build.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="v-593f83acde/style.css">
+<link rel="stylesheet" href="v-a438ef23bd/style.css">
 </head>
 <body>
 <canvas id="view" tabindex="0" role="img" aria-label="A 3D evening street in a small Japanese town, with a café, a convenience store and a shrine at the far end."></canvas>
@@ -24,6 +24,7 @@
       <dt>Hurry</dt><dd>Hold Shift</dd>
       <dt>View</dt><dd>V, or the View button</dd>
       <dt>Sound</dt><dd>M, or the Sound button</dd>
+      <dt>Style</dt><dd>L, or the Style button</dd>
       <dt>Read</dt><dd>Look or point at a sign, then R or click</dd>
       <dt>Make</dt><dd>F, at the writing board or the shrine’s kanji stand</dd>
       <dt>Talk</dt><dd>T, next to someone</dd>
@@ -32,11 +33,16 @@
       <dt>Walk</dt><dd>Left thumb, on the circle</dd>
       <dt>Look</dt><dd>Right thumb, drag anywhere</dd>
       <dt>View</dt><dd>Button at the top right, next to Sound</dd>
+      <dt>Style</dt><dd>Button below Sound, or choose here</dd>
       <dt>Read</dt><dd>Look at a sign, then tap Read or the sign</dd>
       <dt>Make</dt><dd>At the writing board and the shrine’s kanji stand</dd>
       <dt>Talk</dt><dd>Walk up to someone</dd>
     </div>
   </dl>
+  <div id="looks" role="group" aria-label="Style of the pictures" hidden>
+    <button type="button" data-look-choice="evening">Old style</button>
+    <button type="button" data-look-choice="print">New style</button>
+  </div>
   <button id="start" type="button" disabled>Loading the street</button>
   <button id="can-open" type="button" class="quiet" hidden>What I can do</button>
   <p class="small">Test version. A fluent speaker has not checked the Japanese yet.</p>
@@ -70,6 +76,7 @@
 <div id="stick" aria-hidden="true"><div class="knob"></div></div>
 <button id="view-button" type="button" aria-label="View: following behind. Switch to first person" hidden>View</button>
 <button id="sound-button" type="button" aria-label="Sound" hidden>Sound on</button>
+<button id="look-button" type="button" hidden>Style</button>
 <button id="help" type="button" aria-label="Show the controls" hidden>?</button>
 <button id="talk-offer" type="button" hidden><span id="talk-offer-verb">Talk</span> <kbd class="mouse-only">T</kbd></button>
 
@@ -199,6 +206,6 @@
   </div>
   <p id="read-mic-note">Speak: your browser may send your voice to its maker to turn it into text.</p>
 </section>
-<script type="module" src="v-593f83acde/js/main.js"></script>
+<script type="module" src="v-a438ef23bd/js/main.js"></script>
 </body>
 </html>
