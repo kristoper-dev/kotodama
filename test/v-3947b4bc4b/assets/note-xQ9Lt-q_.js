@@ -1,0 +1,1 @@
+var e=e=>{dispatchEvent(new CustomEvent(`kotodama-note`,{detail:e}))};export{e as t};

@@ -1,0 +1,107 @@
+/* The landing page. Inks, letters and square corners are the game's print style (game/style.css). One look, day and night. */
+:root {
+  color-scheme: light;
+  --ink: #10182f; --soft: #2b344e; --paper: #f6edd8; --field: #fffaf0;
+  --indigo: #25406b; --night: #162848; --red: #9c3d30; --lamp: #f6d596; --cream: #fdf6e6;
+  --font: "Iowan Old Style", Palatino, "Palatino Linotype", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP", Georgia, serif;
+  --side: max(5vw, 20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --gap: clamp(56px, 8vw, 112px);
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 var(--font); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+img { display: block; width: 100%; height: auto; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+h2 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.08; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font-size: 24px; line-height: 1.2; font-weight: 600; }
+p, dd { max-width: 34em; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 3px; }
+i { font-style: normal; }
+.jp { font-weight: 600; line-height: 1.35; word-break: keep-all; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.button { display: inline-block; padding: 15px 30px; border-radius: 3px; background: var(--indigo); color: var(--cream); border: 1px solid var(--cream); font-size: 20px; line-height: 1.3; font-weight: 600; text-decoration: none; }
+.button:hover { background: var(--night); }
+
+/* The title stands in the sky, and the button on the road, as on the game's own first screen. */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 540px; max-height: 1100px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: var(--cream); background: #6f93a8; padding: clamp(28px, 6vh, 72px) var(--side) clamp(28px, 5vh, 52px); overflow: hidden; }
+.hero picture { position: absolute; inset: 0; }
+.hero img { height: 100%; object-fit: cover; object-position: 50% 40%; }
+.hero picture::after { content: ""; position: absolute; inset: 0 0 45%; background: linear-gradient(rgba(22, 40, 72, 0.62), rgba(22, 40, 72, 0.4) 50%, transparent); }
+.name, .hero .button { position: relative; }
+.hero h1 { font-size: clamp(46px, 7vw, 92px); line-height: 1.05; font-weight: 600; letter-spacing: -0.015em; }
+.hero h1 span { font-weight: 600; letter-spacing: 0; margin-right: 0.08em; }
+.hero p { margin-top: 10px; font-size: clamp(20px, 2vw, 27px); line-height: 1.3; }
+
+.words > p { margin-top: 18px; }
+.answers { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.answers button { min-height: 48px; padding: 10px 18px; border: 1px solid var(--indigo); border-radius: 3px; background: var(--field); color: var(--ink); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+.answers button i { display: block; font-size: 16px; color: var(--soft); }
+.answers button:hover { background: #ecdfc2; }
+.answers button[aria-pressed="true"] { background: var(--indigo); color: var(--cream); }
+.answers button[aria-pressed="true"] i { color: inherit; }
+
+.stack { display: grid; overflow: hidden; }
+.stack img { grid-area: 1 / 1; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.7s ease; }
+.stack .on { opacity: 1; }
+
+.store { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.store .words { align-self: center; justify-self: end; width: 100%; max-width: 660px; padding: var(--gap) clamp(28px, 5vw, 80px) var(--gap) var(--side); }
+.store .stack { min-height: 620px; }
+.said { margin-top: 30px; padding-top: 24px; border-top: 1px solid rgba(37, 64, 107, 0.5); min-height: 150px; }
+.said .jp { font-size: clamp(25px, 2.5vw, 34px); }
+.store .answers { flex-direction: column; align-items: stretch; margin-top: 12px; }
+.store .answers button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; }
+
+.weather { position: relative; background: var(--night); color: var(--cream); }
+.weather .stack { height: clamp(380px, 50vw, 820px); }
+.weather .words { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(28px, 6vw, 96px); max-width: 1400px; margin: auto; padding: clamp(36px, 4.5vw, 64px) var(--side) var(--gap); }
+.weather h2 { grid-row: span 3; }
+.weather .words > p:first-of-type { margin-top: 4px; }
+.weather .answers button { background: transparent; color: inherit; border-color: rgba(253, 246, 230, 0.6); }
+.weather .answers button:hover { background: var(--indigo); }
+.weather .answers button[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: var(--ink); }
+.weather .story { min-height: 3.1em; font-size: 21px; line-height: 1.45; color: var(--lamp); }
+
+.kanji { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--red); color: var(--cream); }
+.kanji img { height: 100%; object-fit: cover; object-position: 46% 50%; }
+.kanji .words { padding: var(--gap) var(--side) var(--gap) clamp(28px, 5vw, 80px); }
+.kanji dl { margin-top: 30px; max-width: 620px; }
+.kanji dl div { padding: 16px 0 18px; border-top: 1px solid rgba(253, 246, 230, 0.45); }
+.kanji dt { display: flex; align-items: center; justify-content: space-between; max-width: 420px; font-size: clamp(38px, 4vw, 56px); line-height: 1.25; font-weight: 600; }
+.kanji dt span { font-size: 0.5em; }
+.kanji dt b { font-size: 1.5em; line-height: 1.1; color: var(--lamp); }
+
+.people { max-width: 1400px; margin: auto; padding: var(--gap) var(--side); }
+.people ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 36px); margin-top: clamp(32px, 4vw, 56px); list-style: none; }
+.people li img { aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--indigo); }
+.people h3 { margin-top: 18px; }
+.people li p { margin-top: 6px; }
+.people .also { margin-top: clamp(32px, 4vw, 52px); font-size: 21px; line-height: 1.45; }
+
+.start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(28px, 6vw, 96px); background: var(--indigo); color: var(--cream); padding: var(--gap) max(var(--side), calc((100vw - 1400px) / 2 + 5vw)); }
+.start .button { margin-top: 28px; background: var(--lamp); border-color: var(--lamp); color: var(--ink); }
+.start .button:hover { background: var(--cream); }
+.start dl { display: grid; gap: 24px; }
+.start dt { font-size: 21px; font-weight: 600; }
+
+footer { background: var(--night); color: var(--cream); font-size: 15px; padding: 24px max(var(--side), calc((100vw - 1400px) / 2 + 5vw)) calc(24px + env(safe-area-inset-bottom)); }
+footer p { max-width: none; }
+
+@media (max-width: 960px) {
+  .kanji { grid-template-columns: minmax(0, 1fr); }
+  .kanji img { aspect-ratio: 16 / 9; }
+  .kanji .words { padding: 40px var(--side) var(--gap); }
+}
+@media (max-width: 760px) {
+  .store, .start, .weather .words { grid-template-columns: minmax(0, 1fr); }
+  .store .stack { order: -1; min-height: 0; aspect-ratio: 1 / 0.86; }
+  .store .stack img { object-position: 50% 30%; }
+  .store .words { max-width: none; padding: 40px var(--side) var(--gap); }
+  .weather .stack { height: 92vw; }
+  .weather .words > p:first-of-type { margin-top: 18px; }
+  .people ul { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .people li { display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 0 18px; align-content: start; }
+  .people li img { grid-row: span 2; }
+  .people h3 { margin-top: 0; align-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { .stack img { transition: none; } }

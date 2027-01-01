@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5f85"/><stop offset=".5" stop-color="#a9adab"/><stop offset=".78" stop-color="#ecc49a"/><stop offset="1" stop-color="#f3d9b0"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="512" cy="430" r="212" fill="#f8ecc6" stroke="#2b3a5c" stroke-width="10"/>
+  <path d="M0 742C150 640 260 690 380 660C540 620 640 690 780 650C880 622 960 650 1024 680V1024H0Z" fill="#6f879b"/>
+  <path d="M0 824C180 760 330 800 512 786C720 770 860 800 1024 776V1024H0Z" fill="#3a516e"/>
+  <g fill="#bc5140" stroke="#2b3a5c" stroke-width="12" stroke-linejoin="round">
+    <path d="M330 420h58l14 500h-92zM636 420h58l20 500h-92z"/>
+    <path d="M262 506h500v56H262z"/>
+    <path d="M476 400h72v110h-72z" fill="#25406b"/>
+    <path d="M176 300C360 348 664 348 848 300L872 372C680 424 344 424 152 372Z"/>
+    <path d="M168 282C360 330 664 330 856 282L862 314C664 362 360 362 162 314Z" fill="#2b3a5c"/>
+  </g>
+</svg>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-look="print">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kotodama</title>
+<meta name="theme-color" content="#4f6a86">
+<meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. Three people can be talked to in Japanese, by typing, or by voice where the browser allows it: introduce yourself, visit the café, shop, and ask the way. There are also ten hiragana to trace and three kanji to build.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="./v-3947b4bc4b/assets/icon-DF0hhSz4.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./v-3947b4bc4b/assets/icon-180-CM08EyKe.png">
+  <script type="module" crossorigin src="./v-3947b4bc4b/assets/index-DJBJsbfs.js"></script>
+  <link rel="stylesheet" crossorigin href="./v-3947b4bc4b/assets/index-Cp8YLwnC.css">
+</head>
+<body>
+<!-- Small line pictures for buttons. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M5 7.5h14M5 12h14M5 16.5h14"/></symbol>
+  <symbol id="icon-back" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="icon-map" viewBox="0 0 24 24"><path d="M9 5L4 7v12l5-2 6 2 5-2V5l-5 2zM9 5v12M15 7v12"/></symbol>
+  <symbol id="icon-can" viewBox="0 0 24 24"><path d="M6 4.5h10.5a1.5 1.5 0 0 1 1.5 1.5v13.5H7.5A1.5 1.5 0 0 1 6 18zM6 18a1.5 1.5 0 0 1 1.5-1.5H18M9.5 10l1.8 1.8 3.2-3.3"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></symbol>
+  <symbol id="icon-help" viewBox="0 0 24 24"><path d="M9 9.5a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.4M12 17.6v.1"/><circle cx="12" cy="12" r="8.5"/></symbol>
+  <symbol id="icon-about" viewBox="0 0 24 24"><path d="M12 11v5.5M12 7.7v.1"/><circle cx="12" cy="12" r="8.5"/></symbol>
+  <symbol id="icon-rain" viewBox="0 0 24 24"><path d="M7 13.5a3.5 3.5 0 0 1 .3-7A5 5 0 0 1 16.8 7.5a3 3 0 0 1 .2 6zM8 16.5l-1 3M12.5 16.5l-1 3M17 16.5l-1 3"/></symbol>
+  <symbol id="icon-snow" viewBox="0 0 24 24"><path d="M12 4v16M5 8l14 8M19 8L5 16M10 5.5l2 2 2-2M10 18.5l2-2 2 2"/></symbol>
+  <symbol id="icon-mist" viewBox="0 0 24 24"><path d="M4 8.5c2.5-1.5 4.5 1.5 8 0s5.5-1.5 8 0M4 13c2.5-1.5 4.5 1.5 8 0s5.5-1.5 8 0M7 17.5c2-1 3.5 1 6 0s3-.5 4 0"/></symbol>
+  <symbol id="icon-petals" viewBox="0 0 24 24"><path d="M4 9h9.5a2.5 2.5 0 1 0-2.4-3.2M4 13h13.5a2.5 2.5 0 1 1-2.4 3.2M4 17h6"/></symbol>
+  <symbol id="icon-hear" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="icon-hint" viewBox="0 0 24 24"><path d="M9.5 17.5h5M10.5 20.5h3M9.5 17.5c0-2-3-3.3-3-7a5.5 5.5 0 0 1 11 0c0 3.7-3 5-3 7"/></symbol>
+  <symbol id="icon-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="icon-speak" viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0v-5a3 3 0 0 0-3-3zM6 11.5a6 6 0 0 0 12 0M12 17.5v3"/></symbol>
+</svg>
+<canvas id="view" tabindex="0" role="img" aria-label="A 3D evening street in a small Japanese town, with a café, a convenience store and a shrine at the far end."></canvas>
+
+<main id="title">
+  <div id="title-name">
+    <h1><span lang="ja" aria-hidden="true">言霊</span> Kotodama</h1>
+    <p>Words have power here.</p>
+  </div>
+  <div id="title-go">
+    <p id="welcome" hidden></p>
+    <button id="start" type="button" disabled>One moment</button>
+    <p class="small">Test version</p>
+  </div>
+</main>
+
+<div id="menu-shade" hidden></div>
+<section id="menu" class="panel" role="dialog" aria-modal="true" aria-labelledby="menu-title" hidden>
+  <header>
+    <button id="menu-back" type="button" class="icon" aria-label="Back to the menu" title="Back"><svg><use href="#icon-back"/></svg></button>
+    <h1 id="menu-title" tabindex="-1"></h1>
+    <button id="menu-close" type="button" class="icon" aria-label="Close" title="Close"><svg><use href="#icon-close"/></svg></button>
+  </header>
+  <div id="menu-pages">
+    <nav id="menu-home" aria-label="Menu">
+      <button type="button" data-page="map"><svg class="line-icon"><use href="#icon-map"/></svg><span>Map<span class="detail">Where you are, and places to come</span></span></button>
+      <button type="button" data-page="can"><svg class="line-icon"><use href="#icon-can"/></svg><span>What I can do<span class="detail">Everything you have practised</span></span></button>
+      <button type="button" data-page="settings"><svg class="line-icon"><use href="#icon-settings"/></svg><span>Settings<span class="detail">Sound, view and style</span></span></button>
+      <button type="button" data-page="help"><svg class="line-icon"><use href="#icon-help"/></svg><span>How to play<span class="detail">Walking, talking and reading</span></span></button>
+      <button type="button" data-page="about"><svg class="line-icon"><use href="#icon-about"/></svg><span>About<span class="detail">Voices, credits and your privacy</span></span></button>
+    </nav>
+    <div id="menu-map" hidden>
+      <div id="map"><svg id="map-art" viewBox="0 0 360 480" role="img" aria-label="A painted map. The evening street is in colour. The station, the office district and the temple are pale outlines."></svg><div id="map-names" role="group" aria-label="Places"></div></div>
+      <div id="map-detail" aria-live="polite"></div>
+    </div>
+    <div id="menu-can" hidden>
+      <p id="can-empty"></p>
+      <div id="can-alone"><h2>On my own</h2><ul></ul></div>
+      <div id="can-help"><h2>With help so far</h2><ul></ul></div>
+      <p id="can-note" class="small"></p>
+    </div>
+    <div id="menu-settings" hidden>
+      <div class="setting"><p id="set-sound">Sound<span class="detail">Music, steps and voices</span></p>
+        <div class="choices" role="group" aria-labelledby="set-sound"><button type="button" data-sound="on">On</button><button type="button" data-sound="off">Off</button></div></div>
+      <div class="setting"><p id="set-view">View<span class="detail">Where you look from</span></p>
+        <div class="choices" role="group" aria-labelledby="set-view"><button type="button" data-view="behind">Behind</button><button type="button" data-view="eyes">My eyes</button></div></div>
+      <div id="looks" class="setting"><p id="set-look">Pictures<span class="detail">How the town is drawn</span></p>
+        <div class="choices" role="group" aria-labelledby="set-look"><button type="button" data-look-choice="print">Print</button><button type="button" data-look-choice="evening">Evening</button></div></div>
+      <div class="setting"><p>Start over<span class="detail">Forget everything I practised</span></p>
+        <button id="can-over" type="button" class="quiet">Start over</button></div>
+      <div id="can-ask" role="group" aria-labelledby="can-question" hidden>
+        <p id="can-question">Forget what you practised, and go back to the first day? This cannot be undone.</p>
+        <button id="can-keep" type="button">Keep it</button>
+        <button id="can-forget" type="button" class="quiet">Yes, start over</button>
+      </div>
+    </div>
+    <div id="menu-help" hidden>
+      <dl>
+        <div class="mouse-only">
+          <dt>Walk</dt><dd>W A S D, or the up and down arrows</dd>
+          <dt>Look</dt><dd>Drag, or the left and right arrows</dd>
+          <dt>Hurry</dt><dd>Hold Shift</dd>
+          <dt>Talk</dt><dd>T, next to someone</dd>
+          <dt>Read</dt><dd>Look or point at a sign, then R or click</dd>
+          <dt>Make</dt><dd>F, at the writing board or the shrine’s kanji stand</dd>
+          <dt>Quick keys</dt><dd>V view, M sound, L pictures, Escape menu</dd>
+        </div>
+        <div class="touch-only">
+          <dt>Walk</dt><dd>Left thumb, on the circle</dd>
+          <dt>Look</dt><dd>Right thumb, drag anywhere</dd>
+          <dt>Talk</dt><dd>Walk up to someone</dd>
+          <dt>Read</dt><dd>Look at a sign, then tap Read or the sign</dd>
+          <dt>Make</dt><dd>At the writing board and the shrine’s kanji stand</dd>
+        </div>
+        <dt>Hint</dt><dd>The light bulb, when you are stuck</dd>
+        <dt>Weather</dt><dd>When something you learned is fading, the town calls you back to it. Tap the weather picture to read why.</dd>
+        <dt>Saving</dt><dd>It saves by itself. Next time you start where you stopped.</dd>
+      </dl>
+      <button id="tips-again" type="button" class="quiet">Show the first tips again</button>
+    </div>
+    <div id="menu-about" hidden>
+      <p>Kotodama is a small town for learning to speak Japanese. What you say makes things happen.</p>
+      <p>Test version. A fluent speaker has not checked the Japanese yet.</p>
+      <p id="about-voice"></p>
+      <p>What you practise stays on this device. Your name and your words are not saved.</p>
+  <p class="small">Voices: <span lang="ja">VOICEVOX:四国めたん</span> (café), <span lang="ja">VOICEVOX:雀松朱司</span> (store), <span lang="ja">VOICEVOX:冥鳴ひまり</span> (shrine, letters), <span lang="ja">VOICEVOX:青山龍星</span> (answers)</p>
+  <p class="small">Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> © Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Changed: made into drawings and 3D shapes</p>
+    </div>
+  </div>
+</section>
+
+<section id="message" class="panel" role="alert" hidden>
+  <h1 id="message-title"></h1>
+  <p id="message-text"></p>
+  <button id="message-reload" type="button" hidden>Load it again</button>
+</section>
+<noscript><section class="panel"><h1>JavaScript is off</h1><p>Turn on JavaScript in your browser to see the street.</p></section></noscript>
+
+<div id="stick" aria-hidden="true"><div class="knob"></div></div>
+<button id="menu-button" type="button" data-page="home" aria-label="Menu" title="Menu" hidden><svg class="line-icon"><use href="#icon-menu"/></svg></button>
+<button id="story-button" type="button" aria-label="What is happening tonight" title="What is happening tonight" hidden><svg class="line-icon"><use id="story-icon" href="#icon-rain"/></svg></button>
+<div id="story" class="tip" role="status" hidden><p id="story-text"></p><button id="story-close" type="button" class="icon" aria-label="Close" title="Close"><svg><use href="#icon-close"/></svg></button></div>
+<div id="tip" class="tip" role="status" hidden><p id="tip-text"></p><button id="tip-close" type="button" class="icon" aria-label="Skip the tips" title="Skip the tips"><svg><use href="#icon-close"/></svg></button></div>
+<button id="talk-offer" type="button" hidden><span id="talk-offer-verb">Talk</span> <kbd class="mouse-only">T</kbd></button>
+
+<button id="read-offer" type="button" hidden><span id="read-offer-verb">Read</span> <span id="read-offer-word" lang="ja"></span> <kbd class="mouse-only">R</kbd></button>
+
+<section id="talk" class="panel sheet" aria-labelledby="talk-title" hidden>
+  <header>
+    <h2 id="talk-title" class="title"></h2>
+    <ol id="talk-steps" aria-label="Your progress"></ol>
+    <button id="talk-leave" type="button" class="icon leave" aria-label="Leave" title="Leave"><svg><use href="#icon-close"/></svg></button>
+  </header>
+  <div id="talk-roles" role="group" aria-label="Who do you want to be?" hidden></div>
+  <div id="talk-choices" class="options" hidden></div>
+  <p id="talk-mic-note" class="mic-note"></p>
+  <p id="talk-role" hidden></p>
+  <div id="talk-main" class="main">
+  <div id="talk-body" class="body">
+  <div id="talk-line" class="line top" aria-live="polite">
+    <div>
+      <p class="jp" lang="ja" id="talk-jp"></p>
+      <p><span class="romaji" id="talk-romaji"></span> <span class="english" id="talk-english"></span></p>
+    </div>
+    <button id="talk-listen" type="button" class="icon" aria-label="Hear them say it again" title="Hear it again"><svg><use href="#icon-hear"/></svg></button>
+  </div>
+  <p id="talk-goal" class="goal"></p>
+  <p id="talk-heard" class="heard" aria-live="polite" hidden></p>
+  <p id="talk-note" class="note" aria-live="polite" hidden></p>
+  <ul id="talk-menu" aria-label="Menu" hidden></ul>
+  <div id="talk-hint" class="line" hidden>
+    <div><p class="label">You can say</p> <p class="jp" lang="ja"></p> <p><span class="romaji"></span> <span class="english"></span></p></div>
+    <button id="talk-hear-answer" type="button" class="icon" aria-label="Hear the answer" title="Hear the answer"><svg><use href="#icon-hear"/></svg></button>
+  </div>
+  <div id="talk-tools" class="tools">
+    <button id="talk-rename" type="button" class="link" hidden>Fix my name</button>
+    <button id="talk-other" type="button" hidden></button>
+    <button id="talk-again" type="button" class="quiet" hidden>Practise again</button>
+    <button id="talk-swap" type="button" class="quiet" hidden>Swap roles</button>
+  </div>
+  </div>
+  <form id="talk-form" class="row" autocomplete="off">
+    <button id="talk-hint-button" type="button" class="icon" aria-label="Hint" title="Hint" aria-expanded="false" aria-controls="talk-hint"><svg><use href="#icon-hint"/></svg></button>
+    <input id="talk-input" type="text" maxlength="120" aria-label="Type your answer in Japanese or romaji" placeholder="Type Japanese or romaji" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+    <button id="talk-send" type="submit" class="icon main-action send" aria-label="Say it" title="Say it"><svg><use href="#icon-send"/></svg></button>
+    <button id="talk-mic" type="button" class="icon main-action mic" aria-label="Speak" title="Speak" aria-pressed="false"><svg><use href="#icon-speak"/></svg></button>
+  </form>
+  </div>
+</section>
+
+<button id="spot-offer" type="button" hidden><span id="spot-offer-words"></span> <kbd class="mouse-only">F</kbd></button>
+
+<section id="write" class="panel sheet" aria-labelledby="write-title" hidden>
+  <header>
+    <h2 id="write-title" class="title"></h2>
+    <button id="write-leave" type="button" class="icon leave" aria-label="Leave" title="Leave"><svg><use href="#icon-close"/></svg></button>
+  </header>
+  <div id="write-choose" class="choose">
+    <p id="write-about"></p>
+    <div id="write-letters"></div>
+  </div>
+  <div id="write-main" class="main" hidden>
+    <svg id="write-pad" role="img" aria-label="Writing square. Draw here with a finger or the mouse. The Write it for me button does it for you."></svg>
+    <div id="write-side">
+      <div class="line">
+        <div>
+          <p><span id="write-sound"></span> <span class="jp" lang="ja" id="write-word"></span></p>
+          <p class="english" id="write-meaning"></p>
+        </div>
+        <button id="write-hear" type="button" class="icon" aria-label="Hear it" title="Hear it"><svg><use href="#icon-hear"/></svg></button>
+      </div>
+      <p id="write-goal" class="goal" aria-live="polite"></p>
+      <p id="write-note" class="note" aria-live="polite" hidden></p>
+      <div id="write-tools" class="tools">
+        <button id="write-next" type="button" hidden>Next letter</button>
+        <button id="write-watch" type="button" class="quiet">Watch again</button>
+        <button id="write-show" type="button" class="link">Write it for me</button>
+        <button id="write-again" type="button" class="quiet" hidden>Practise again</button>
+        <button id="write-all" type="button" class="link" hidden>All letters</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="build" class="panel sheet" aria-labelledby="build-title" hidden>
+  <header>
+    <h2 id="build-title" class="title"></h2>
+    <button id="build-leave" type="button" class="icon leave" aria-label="Leave" title="Leave"><svg><use href="#icon-close"/></svg></button>
+  </header>
+  <div id="build-choose" class="choose">
+    <p>Some kanji are made of smaller ones.</p>
+    <div id="build-words" class="options"></div>
+  </div>
+  <div id="build-main" class="main" hidden>
+    <div class="body">
+    <div class="line top">
+      <div>
+        <p id="build-ask"><span class="jp" lang="ja" id="build-kana"></span> <span class="english" id="build-means"></span></p>
+        <div id="build-tiles" class="tiles" hidden></div>
+      </div>
+      <button id="build-hear" type="button" class="icon" aria-label="Hear it" title="Hear it"><svg><use href="#icon-hear"/></svg></button>
+    </div>
+    <p id="build-goal" class="goal" aria-live="polite"></p>
+    <p id="build-heard" class="heard" aria-live="polite" hidden></p>
+    <p id="build-note" class="note" aria-live="polite" hidden></p>
+    <p id="build-about" class="about" hidden></p>
+    <div id="build-parts" role="group" aria-label="Parts. Drag one above into the frame, or press one here."></div>
+    <div id="build-tools" class="tools">
+      <button id="build-next" type="button" hidden>Next kanji</button>
+      <button id="build-hint" type="button" class="quiet">Hint</button>
+      <button id="build-show" type="button" class="link">Show me</button>
+      <button id="build-again" type="button" class="quiet" hidden>All kanji</button>
+    </div>
+    <p id="build-mic-note" class="mic-note"></p>
+    </div>
+  <form id="build-form" class="row" autocomplete="off">
+    <button id="build-hint-word" type="button" class="icon" aria-label="Hint: the next sound" title="Hint"><svg><use href="#icon-hint"/></svg></button>
+    <input id="build-input" type="text" maxlength="60" aria-label="Type the word, in romaji or Japanese" placeholder="Type Japanese or romaji" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+    <button id="build-send" type="submit" class="icon main-action send" aria-label="Check" title="Check"><svg><use href="#icon-send"/></svg></button>
+    <button id="build-mic" type="button" class="icon main-action mic" aria-label="Speak" title="Speak" aria-pressed="false"><svg><use href="#icon-speak"/></svg></button>
+  </form>
+  </div>
+</section>
+
+<button id="skip" type="button" hidden>Skip</button>
+
+<section id="read" class="panel sheet" aria-label="Reading a sign" hidden>
+  <header>
+    <p id="read-count" class="title"></p>
+    <button id="read-leave" type="button" class="icon leave" aria-label="Leave" title="Leave"><svg><use href="#icon-close"/></svg></button>
+  </header>
+  <div class="main">
+  <div class="body">
+  <div id="read-word" class="tiles top"></div>
+  <p id="read-goal" class="goal" aria-live="polite"></p>
+  <p id="read-heard" class="heard" aria-live="polite" hidden></p>
+  <p id="read-note" class="note" aria-live="polite" hidden></p>
+  <p id="read-about" class="about" hidden></p>
+  <div id="read-tools" class="tools">
+    <button id="read-answer" type="button" class="link">Show answer</button>
+    <button id="read-next" type="button" hidden>Next word</button>
+  </div>
+  <p id="read-mic-note" class="mic-note"></p>
+  </div>
+  <form id="read-form" class="row" autocomplete="off">
+    <button id="read-hint" type="button" class="icon" aria-label="Hint: the next sound" title="Hint"><svg><use href="#icon-hint"/></svg></button>
+    <input id="read-input" type="text" maxlength="60" aria-label="Type how the sign sounds, in romaji or kana" placeholder="Type the sound, like &quot;neko&quot;" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+    <button id="read-send" type="submit" class="icon main-action send" aria-label="Check" title="Check"><svg><use href="#icon-send"/></svg></button>
+    <button id="read-mic" type="button" class="icon main-action mic" aria-label="Speak" title="Speak" aria-pressed="false"><svg><use href="#icon-speak"/></svg></button>
+  </form>
+  </div>
+</section>
+</body>
+</html>

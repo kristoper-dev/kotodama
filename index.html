@@ -1,211 +1,131 @@
 <!DOCTYPE html>
-<html lang="en" data-look="print">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kotodama: Evening Street</title>
-<meta name="claude:search" content="A small 3D game scene: walk along an evening street in a stylized Japanese town, past a café and a convenience store to a shrine. Move with the keyboard and by dragging, or with an on-screen thumb stick on a phone. Low-poly look with paper lanterns and a sunset sky. Three people can be talked to in Japanese, by typing, or by voice where the browser allows it: introduce yourself, visit the café, shop, and ask the way. There are also ten hiragana to trace and three kanji to build.">
+<title>Kotodama: learn to speak Japanese</title>
+<meta name="description" content="A small 3D town for learning to speak Japanese. Say it, and the town answers. Free test version, in your browser.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="v-33d692e04a/style.css">
+<meta name="theme-color" content="#4f6a86">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css?7cf9cc454f">
 </head>
 <body>
-<canvas id="view" tabindex="0" role="img" aria-label="A 3D evening street in a small Japanese town, with a café, a convenience store and a shrine at the far end."></canvas>
+<!-- The pictures are real scenes from the game. The Japanese is copied from game/js, where its check status is tracked in docs/ROADMAP.md. -->
 
-<main id="card" class="panel">
-  <div id="card-main">
-  <h1>Evening Street</h1>
-  <p id="welcome" hidden></p>
-  <p>A café, a convenience store, and a shrine at the far end.</p>
-  <dl>
-    <div class="mouse-only">
-      <dt>Walk</dt><dd>W A S D, or the up and down arrows</dd>
-      <dt>Look</dt><dd>Drag, or the left and right arrows</dd>
-      <dt>Hurry</dt><dd>Hold Shift</dd>
-      <dt>View</dt><dd>V, or the View button</dd>
-      <dt>Sound</dt><dd>M, or the Sound button</dd>
-      <dt>Style</dt><dd>L, or the Style button</dd>
-      <dt>Read</dt><dd>Look or point at a sign, then R or click</dd>
-      <dt>Make</dt><dd>F, at the writing board or the shrine’s kanji stand</dd>
-      <dt>Talk</dt><dd>T, next to someone</dd>
-    </div>
-    <div class="touch-only">
-      <dt>Walk</dt><dd>Left thumb, on the circle</dd>
-      <dt>Look</dt><dd>Right thumb, drag anywhere</dd>
-      <dt>View</dt><dd>Button at the top right, next to Sound</dd>
-      <dt>Style</dt><dd>Button below Sound, or choose here</dd>
-      <dt>Read</dt><dd>Look at a sign, then tap Read or the sign</dd>
-      <dt>Make</dt><dd>At the writing board and the shrine’s kanji stand</dd>
-      <dt>Talk</dt><dd>Walk up to someone</dd>
-    </div>
-  </dl>
-  <div id="looks" role="group" aria-label="Style of the pictures" hidden>
-    <button type="button" data-look-choice="evening">Old style</button>
-    <button type="button" data-look-choice="print">New style</button>
+<header class="hero">
+  <picture>
+    <source media="(max-aspect-ratio: 4/5)" srcset="pictures/evening-tall.webp">
+    <img src="pictures/evening-wide.webp" width="2400" height="1500" fetchpriority="high" alt="A quiet Japanese street at dusk. Someone with a yellow backpack stands before a red shrine gate, under paper lanterns.">
+  </picture>
+  <div class="name">
+    <h1><span lang="ja" aria-hidden="true">言霊</span> Kotodama</h1>
+    <p>Learn Japanese in a town that listens.</p>
   </div>
-  <button id="start" type="button" disabled>Loading the street</button>
-  <button id="can-open" type="button" class="quiet" hidden>What I can do</button>
-  <p class="small">Test version. A fluent speaker has not checked the Japanese yet.</p>
-  <p class="small">Voices: <span lang="ja">VOICEVOX:四国めたん</span> (café), <span lang="ja">VOICEVOX:雀松朱司</span> (store), <span lang="ja">VOICEVOX:冥鳴ひまり</span> (shrine, letters), <span lang="ja">VOICEVOX:青山龍星</span> (answers)</p>
-  <p class="small">Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> © Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Changed: made into drawings and 3D shapes</p>
-  </div>
-  <section id="can" aria-labelledby="can-title" hidden>
-    <header>
-      <h1 id="can-title" tabindex="-1">What I can do</h1>
-      <button id="can-back" type="button" class="quiet">Back</button>
-    </header>
-    <p id="can-empty"></p>
-    <div id="can-alone"><h2>On my own</h2><ul></ul></div>
-    <div id="can-help"><h2>With help so far</h2><ul></ul></div>
-    <p id="can-note"></p>
-    <button id="can-over" type="button" class="quiet">Start over</button>
-    <div id="can-ask" role="group" aria-labelledby="can-question" hidden>
-      <p id="can-question">Forget everything on this list? This cannot be undone.</p>
-      <button id="can-keep" type="button">Keep it</button>
-      <button id="can-forget" type="button" class="quiet">Yes, start over</button>
+  <a class="button" href="https://kristoper-dev.github.io/kotodama/test/">Play in your browser</a>
+</header>
+
+<main>
+  <section class="store">
+    <div class="words">
+      <h2>Say it, and it happens</h2>
+      <p>You walk up to people and talk to them, out loud or by typing. Here you are at the store, and you asked for an umbrella.</p>
+      <div class="said" aria-live="polite">
+        <p class="jp" lang="ja" id="store-jp">なにいろが いいですか？</p>
+        <p><i id="store-romaji">nani-iro ga ii desu ka?</i></p>
+        <p id="store-english">What colour would you like?</p>
+      </div>
+      <div class="answers" id="colours" role="group" aria-label="Choose your answer">
+        <button type="button" data-pick="red" aria-pressed="false"><span class="jp" lang="ja">あかが いいです。</span><i>aka ga ii desu</i></button>
+        <button type="button" data-pick="blue" aria-pressed="false"><span class="jp" lang="ja">あおが いいです。</span><i>ao ga ii desu</i></button>
+        <button type="button" data-pick="yellow" aria-pressed="false"><span class="jp" lang="ja">きいろが いいです。</span><i>kiiro ga ii desu</i></button>
+      </div>
     </div>
+    <div class="stack" id="store-pictures">
+      <img class="on" data-name="none" src="pictures/store-none.webp" width="1000" height="1000" alt="The store person, in a green cap and apron, waits for your answer.">
+      <img data-name="red" src="pictures/store-red.webp" width="1000" height="1000" alt="The store person holds out a red umbrella.">
+      <img data-name="blue" src="pictures/store-blue.webp" width="1000" height="1000" alt="The store person holds out a blue umbrella.">
+      <img data-name="yellow" src="pictures/store-yellow.webp" width="1000" height="1000" alt="The store person holds out a yellow umbrella.">
+    </div>
+  </section>
+
+  <section class="weather">
+    <div class="stack" id="weather-pictures">
+      <img class="on" data-name="rain" src="pictures/rain.webp" width="1600" height="800" loading="lazy" alt="Rain falls on the evening street.">
+      <img data-name="snow" src="pictures/snow.webp" width="1600" height="800" loading="lazy" alt="Snow falls on the evening street.">
+      <img data-name="mist" src="pictures/mist.webp" width="1600" height="800" loading="lazy" alt="Mist hides the far end of the street.">
+      <img data-name="petals" src="pictures/petals.webp" width="1600" height="800" loading="lazy" alt="Cherry petals blow along the street.">
+    </div>
+    <div class="words">
+      <h2>Words you forget come back as weather</h2>
+      <p>What you learn rests for a few days. When it starts to fade, the town finds a reason to need it again. What is fading tonight?</p>
+      <div class="answers" id="fading" role="group" aria-label="What is fading">
+        <button type="button" data-pick="rain" aria-pressed="true">Finding an umbrella</button>
+        <button type="button" data-pick="snow" aria-pressed="false">Buying a rice ball</button>
+        <button type="button" data-pick="mist" aria-pressed="false">Asking the way</button>
+        <button type="button" data-pick="petals" aria-pressed="false">Introducing yourself</button>
+      </div>
+      <p class="story" id="story" aria-live="polite">It is starting to rain, and you have no umbrella. The store has some.</p>
+    </div>
+  </section>
+
+  <section class="kanji">
+    <img src="pictures/kanji.webp" width="1400" height="900" loading="lazy" alt="Three glowing kanji stand on a stone in the shrine yard, with their wooden parts in front.">
+    <div class="words">
+      <h2>Kanji you can pick up</h2>
+      <p>In the shrine yard, you build them from wooden parts.</p>
+      <dl>
+        <div><dt lang="ja">木<span>＋</span>木<span>＝</span><b>林</b></dt><dd>Two trees side by side make a grove.</dd></div>
+        <div><dt lang="ja">人<span>＋</span>木<span>＝</span><b>休</b></dt><dd>A person next to a tree is resting.</dd></div>
+        <div><dt lang="ja">日<span>＋</span>月<span>＝</span><b>明</b></dt><dd>The sun and the moon together are bright.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="people">
+    <div class="words">
+      <h2>Three people to meet tonight</h2>
+      <p>Each talk is a few short steps, with a hint when you are stuck. Then swap roles, and be the one behind the counter.</p>
+    </div>
+    <ul>
+      <li>
+        <img src="pictures/person-cafe.webp" width="880" height="1100" loading="lazy" alt="The café person, in a red headscarf, holding a tray.">
+        <h3>At the café</h3>
+        <p>Introduce yourself, ask for a seat, order at the table, then pay and say goodbye.</p>
+      </li>
+      <li>
+        <img src="pictures/person-store.webp" width="880" height="1100" loading="lazy" alt="The store person, in a green cap.">
+        <h3>At the store</h3>
+        <p>Ask what a rice ball costs and buy it. Ask for something you cannot see.</p>
+      </li>
+      <li>
+        <img src="pictures/person-shrine.webp" width="880" height="1100" loading="lazy" alt="The shrine person, in white and red, holding a broom.">
+        <h3>At the shrine</h3>
+        <p>Ask the way, follow the answer, and watch the lights show you where to go.</p>
+      </li>
+    </ul>
+    <p class="also">Along the street there are also ten hiragana to write by hand, and six signs to read.</p>
+  </section>
+
+  <section class="start">
+    <div class="words">
+      <h2>The street is open</h2>
+      <p>Free, with no account. It works on a computer or a phone.</p>
+      <a class="button" href="https://kristoper-dev.github.io/kotodama/test/">Play in your browser</a>
+    </div>
+    <dl>
+      <div><dt>It is a test version</dt><dd>The Japanese was written with AI, and a fluent speaker has not checked it yet.</dd></div>
+      <div><dt>Your words stay yours</dt><dd>What you practise is kept on your device. Your name and your words are not saved. If you speak, your browser may send your voice to its maker to turn it into text.</dd></div>
+      <div><dt>More places are planned</dt><dd>A train station comes next, then an office district and a temple on the hill.</dd></div>
+    </dl>
   </section>
 </main>
 
-<section id="message" class="panel" role="alert" hidden>
-  <h1 id="message-title"></h1>
-  <p id="message-text"></p>
-</section>
-<noscript><section class="panel"><h1>JavaScript is off</h1><p>Turn on JavaScript in your browser to see the street.</p></section></noscript>
+<footer>
+  <p>Kanji shapes in the pictures: <a href="https://kanjivg.tagaini.net/">KanjiVG</a> © Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, made into 3D shapes. Voice credits are in the game, under About.</p>
+</footer>
 
-<div id="stick" aria-hidden="true"><div class="knob"></div></div>
-<button id="view-button" type="button" aria-label="View: following behind. Switch to first person" hidden>View</button>
-<button id="sound-button" type="button" aria-label="Sound" hidden>Sound on</button>
-<button id="look-button" type="button" hidden>Style</button>
-<button id="help" type="button" aria-label="Show the controls" hidden>?</button>
-<button id="talk-offer" type="button" hidden><span id="talk-offer-verb">Talk</span> <kbd class="mouse-only">T</kbd></button>
-
-<button id="read-offer" type="button" hidden><span id="read-offer-verb">Read</span> <span id="read-offer-word" lang="ja"></span> <kbd class="mouse-only">R</kbd></button>
-
-<section id="talk" class="panel sheet" aria-labelledby="talk-title" hidden>
-  <header>
-    <div><h2 id="talk-title"></h2><ol id="talk-steps" aria-label="Your progress"></ol></div>
-    <button id="talk-leave" type="button" class="quiet">Leave</button>
-  </header>
-  <div id="talk-roles" role="group" aria-label="Who do you want to be?" hidden></div>
-  <div id="talk-choices" hidden></div>
-  <p id="talk-role" hidden></p>
-  <div id="talk-main">
-  <div id="talk-line" aria-live="polite">
-    <p class="jp" lang="ja" id="talk-jp"></p>
-    <p class="romaji" id="talk-romaji"></p>
-    <p class="english" id="talk-english"></p>
-    <button id="talk-listen" type="button" class="quiet" aria-label="Hear them say it again">Hear again</button>
-  </div>
-  <p id="talk-heard" aria-live="polite" hidden></p>
-  <p id="talk-note" aria-live="polite" hidden></p>
-  <p id="talk-goal"></p>
-  <ul id="talk-menu" aria-label="Menu" hidden></ul>
-  <div id="talk-hint" hidden><span class="jp" lang="ja"></span> <span class="romaji"></span> <span class="english"></span>
-    <button id="talk-hear-answer" type="button" class="quiet">Hear the answer</button></div>
-  <div id="talk-tools">
-    <button id="talk-mic" type="button" aria-pressed="false">Speak</button>
-    <button id="talk-hint-button" type="button" class="quiet" aria-expanded="false" aria-controls="talk-hint">Hint</button>
-    <button id="talk-rename" type="button" class="quiet" hidden>Fix my name</button>
-    <button id="talk-other" type="button" hidden></button>
-    <button id="talk-again" type="button" class="quiet" hidden>Practise again</button>
-    <button id="talk-swap" type="button" class="quiet" hidden>Swap roles</button>
-  </div>
-  <form id="talk-form" autocomplete="off">
-    <input id="talk-input" type="text" maxlength="120" aria-label="Type your answer in Japanese or romaji" placeholder="Type Japanese or romaji" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
-    <button id="talk-send" type="submit">Say it</button>
-  </form>
-  <p id="talk-mic-note"></p>
-  </div>
-</section>
-
-<button id="spot-offer" type="button" hidden><span id="spot-offer-words"></span> <kbd class="mouse-only">F</kbd></button>
-
-<section id="write" class="panel sheet" aria-labelledby="write-title" hidden>
-  <header>
-    <h2 id="write-title"></h2>
-    <button id="write-leave" type="button" class="quiet">Leave</button>
-  </header>
-  <div id="write-choose">
-    <p id="write-about"></p>
-    <div id="write-letters"></div>
-  </div>
-  <div id="write-main" hidden>
-    <svg id="write-pad" role="img" aria-label="Writing square. Draw here with a finger or the mouse. The Write it for me button does it for you."></svg>
-    <div id="write-side">
-      <p><span id="write-sound"></span> <span class="jp" lang="ja" id="write-word"></span></p>
-      <p class="english" id="write-meaning"></p>
-      <p id="write-goal" aria-live="polite"></p>
-      <p id="write-note" aria-live="polite" hidden></p>
-      <div id="write-tools" class="tools">
-        <button id="write-next" type="button" hidden>Next letter</button>
-        <button id="write-watch" type="button" class="quiet">Watch again</button>
-        <button id="write-hear" type="button" class="quiet">Hear it</button>
-        <button id="write-show" type="button" class="quiet">Write it for me</button>
-        <button id="write-again" type="button" class="quiet" hidden>Practise again</button>
-        <button id="write-all" type="button" class="quiet" hidden>All letters</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="build" class="panel sheet" aria-labelledby="build-title" hidden>
-  <header>
-    <h2 id="build-title"></h2>
-    <button id="build-leave" type="button" class="quiet">Leave</button>
-  </header>
-  <div id="build-choose">
-    <p>Some kanji are made of smaller ones. Which word do you want to build?</p>
-    <div id="build-words"></div>
-  </div>
-  <div id="build-main" hidden>
-    <p id="build-ask"><span class="jp" lang="ja" id="build-kana"></span> <span class="english" id="build-means"></span></p>
-    <div id="build-tiles" class="tiles" hidden></div>
-    <p id="build-heard" aria-live="polite" hidden></p>
-    <p id="build-note" aria-live="polite" hidden></p>
-    <p id="build-goal" aria-live="polite"></p>
-    <p id="build-about" hidden></p>
-    <div id="build-parts" role="group" aria-label="Parts. Drag one above into the frame, or press one here."></div>
-    <div id="build-tools" class="tools">
-      <button id="build-mic" type="button" aria-pressed="false">Speak</button>
-      <button id="build-next" type="button" hidden>Next kanji</button>
-      <button id="build-hear" type="button" class="quiet">Hear it</button>
-      <button id="build-hint" type="button" class="quiet">Hint</button>
-      <button id="build-show" type="button" class="quiet">Show me</button>
-      <button id="build-again" type="button" class="quiet" hidden>All kanji</button>
-    </div>
-    <form id="build-form" autocomplete="off">
-      <input id="build-input" type="text" maxlength="60" aria-label="Type the word, in romaji or Japanese" placeholder="Type Japanese or romaji" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
-      <button id="build-send" type="submit">Check</button>
-    </form>
-    <p id="build-mic-note">Speak: your browser may send your voice to its maker to turn it into text.</p>
-  </div>
-</section>
-
-<button id="skip" type="button" hidden>Skip</button>
-
-<section id="read" class="panel sheet" aria-label="Reading a sign" hidden>
-  <header>
-    <p id="read-count"></p>
-    <button id="read-leave" type="button" class="quiet">Leave</button>
-  </header>
-  <div id="read-word"></div>
-  <p id="read-heard" aria-live="polite" hidden></p>
-  <p id="read-note" aria-live="polite" hidden></p>
-  <p id="read-goal" aria-live="polite"></p>
-  <p id="read-about" hidden></p>
-  <form id="read-form" autocomplete="off">
-    <input id="read-input" type="text" maxlength="60" aria-label="Type how the sign sounds, in romaji or kana" placeholder="Type the sound, like &quot;neko&quot;" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
-    <button id="read-send" type="submit">Check</button>
-  </form>
-  <div id="read-tools">
-    <button id="read-mic" type="button" aria-pressed="false">Speak</button>
-    <button id="read-hint" type="button" class="quiet">Hint</button>
-    <button id="read-answer" type="button" class="quiet">Show answer</button>
-    <button id="read-next" type="button" hidden>Next word</button>
-  </div>
-  <p id="read-mic-note">Speak: your browser may send your voice to its maker to turn it into text.</p>
-</section>
-<script type="module" src="v-33d692e04a/js/main.js"></script>
+<script src="page.js?7cf9cc454f"></script>
 </body>
 </html>
